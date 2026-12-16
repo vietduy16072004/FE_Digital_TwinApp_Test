@@ -13,3 +13,11 @@ export function restore(orbit, view) {
   orbit.object.position.fromArray(view.eye);
   orbit.update();
 }
+
+export function reorder(views, index, delta) {
+  const target = index + delta;
+  if (!views[target] || !views[index]) return views;
+  const result = views.slice();
+  result.splice(target, 0, ...result.splice(index, 1));
+  return result;
+}

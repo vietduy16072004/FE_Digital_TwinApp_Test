@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import api from '../src/api/clients.js';
 import store from '../src/store/useConstructionStore.js';
-import { transformInputs, parseTransform } from '../src/components/elements/meshTransform.js';
+import { shifted, transformInputs, parseTransform } from '../src/components/elements/meshTransform.js';
 
 const element = { id: 'box', posX: 1 / 3, rotY: Math.PI / 2 };
 const { updateTransform } = store.getState();
@@ -60,4 +60,10 @@ test('snap intervals are positive model units and radians, or null for free move
   assert.equal(Math.round(-1.4 / step) * step, -1.5);
   setSnap('translate', '0');
   assert.equal(store.getState().translationSnap, null);
+});
+
+test('relative moves retain orientation and accept negative offsets', () => {
+  const next = shifted({ posX: 2, rotZ: 1 }, ['-3','0','5']);
+  assert.deepEqual(next, { position: [-1,0,5], rotation: [0,0,1] });
+  assert.equal(shifted({}, ['','0','1']), null);
 });

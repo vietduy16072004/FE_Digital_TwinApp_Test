@@ -1,5 +1,5 @@
-import React from 'react';
-import { parseTransform, transformInputs } from '../elements/meshTransform.js';
+import React, { useState } from 'react';
+import { shifted, parseTransform, transformInputs } from '../elements/meshTransform.js';
 import useConstructionStore from '../../store/useConstructionStore.js';
 
 export default function TransformForm({ element }) {
@@ -31,6 +31,7 @@ export default function TransformForm({ element }) {
           </div>
         </fieldset>
       ))}
+      <Offset key={JSON.stringify(values)} element={element} apply={updateTransform} />
       {element.transformError && <p role="alert" style={{ color: '#fda4af' }}>
         Thay đổi chỉ hiển thị trên máy này. Hãy lưu lại trước khi rời dự án.
       </p>}
@@ -45,5 +46,24 @@ export default function TransformForm({ element }) {
         </button>
       </div>
     </form>
+  );
+}
+
+function Offset({ element, apply }) {
+  const [delta, setDelta] = useState(['0','0','0']);
+  const target = shifted(element, delta);
+  return (
+    <details style={{ margin: '10px 0' }}>
+      <summary>Dịch chuyển tương đối</summary>
+      <div style={{ display: 'flex' }}>
+        {['X','Y','Z'].map((axis, i) => <input key={axis} type="number" step="any" style={{ width: '33%' }}
+          aria-label={'Độ dời ' + axis} value={delta[i]}
+          onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }}
+          onChange={event => setDelta(delta.map((n, j) => i === j ? event.target.value : n))} />)}
+      </div>
+      <p role="status">XYZ → {target?.position.map(n => n.toFixed(3)).join(', ') ?? '—'}</p>
+      <button type="button" disabled={!target || element.locked || element.savingTransform}
+        onClick={() => apply(element.id, target.position, target.rotation)}>Dịch và lưu</button>
+    </details>
   );
 }

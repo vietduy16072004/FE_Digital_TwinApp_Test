@@ -92,6 +92,8 @@ To measure an angle, select three points with the vertex second. The readout use
 
 Select a component to see a blue bounding box and its X, Y and Z dimensions along world axes. Values update after rotation. The box is hidden while measuring.
 
+Open the clash check to list pairs of visible components with overlapping world-axis boxes. Select a pair to frame it. Touching faces are excluded. This approximation may report false positives for curved or rotated geometry.
+
 ## Development
 
 | Command | Purpose |

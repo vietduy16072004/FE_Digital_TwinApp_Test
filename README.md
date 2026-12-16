@@ -1,68 +1,74 @@
-# Digital Twin · Trình biên tập 3D
+# Digital Twin · 3D Construction Editor
 
 [![Frontend checks](https://github.com/vietduy16072004/FE_Digital_TwinApp_Test/actions/workflows/frontend.yml/badge.svg)](https://github.com/vietduy16072004/FE_Digital_TwinApp_Test/actions/workflows/frontend.yml)
 
-Ứng dụng React cho phép quản lý dự án, phân quyền thành viên và bố trí các cấu kiện trong không gian 3D. Người dùng có thể kéo vật thể trực tiếp hoặc nhập vị trí và góc xoay theo từng trục.
+Manage project teams and position building components in a 3D scene. Drag objects directly or enter exact coordinates and rotation angles. The interface is in Vietnamese.
 
-![Giao diện Digital Twin](Images/demo1.png)
+![Digital Twin dashboard](Images/demo1.png)
 
-## Chạy frontend
+## Run locally
 
-Dùng Node.js 24, npm và trình duyệt hỗ trợ WebGL. Repo này chỉ chứa frontend. Đăng nhập, tải dự án và lưu vật thể cần API Gateway chạy riêng.
+Use Node.js 24, npm and a WebGL-capable browser. This repository contains the frontend. Sign-in, project data and saving changes require a separate API Gateway.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra trong terminal, thường là [localhost:5173](http://localhost:5173). Phần đồ họa 3D chỉ được tải khi vào trình biên tập.
+Open the address printed by Vite, usually [localhost:5173](http://localhost:5173). The 3D renderer loads when you enter the editor.
 
-### Kết nối API Gateway
+### Connect the API Gateway
 
-Mặc định ứng dụng gọi `http://localhost:3000/api`. Để thay đổi, sao chép [.env.example](.env.example) thành `.env.local` và đặt địa chỉ bao gồm tiền tố API.
+The default base URL is `http://localhost:3000/api`. To change it, copy [.env.example](.env.example) to `.env.local` and set the URL including the API prefix.
 
 ```dotenv
 VITE_API_BASE_URL=http://localhost:3000/api
 ```
 
-Có thể dùng `/api` khi máy chủ web đã chuyển tiếp đường dẫn này tới gateway. Khởi động lại Vite sau khi thay đổi. Với bản phát hành, đặt biến trước khi chạy `npm run build`. Giá trị `VITE_*` xuất hiện trong mã trình duyệt nên không đặt khóa bí mật vào đây.
+Use `/api` if your web server proxies that path. Restart Vite after editing the file. For production, set the variable before building. Values prefixed with `VITE_` are visible in the browser, so keep secrets out of them.
 
-| Chức năng | Đường dẫn tương đối với API Gateway |
+| Feature | Routes relative to the gateway |
 | --- | --- |
-| Đăng ký và đăng nhập | `POST /auth/register`, `POST /auth/login` |
-| Danh sách và tạo dự án | `GET /projects`, `POST /projects` |
-| Thành viên | `/projects/{projectId}/members` |
-| Tải và thêm vật thể | `GET /projects/{projectId}/elements`, `POST /projects/{projectId}/elements` |
-| Lưu vị trí và góc xoay | `PUT /elements/{elementId}` |
-| Chi tiết từng mặt | `/elements/{elementId}/details` |
+| Registration and sign-in | `POST /auth/register`, `POST /auth/login` |
+| Browse and create projects | `GET /projects`, `POST /projects` |
+| Team management | `/projects/{projectId}/members` |
+| Load and create components | `GET /projects/{projectId}/elements`, `POST /projects/{projectId}/elements` |
+| Save coordinates and rotation | `PUT /elements/{elementId}` |
+| Face details | `/elements/{elementId}/details` |
 
-Nếu trang mở được nhưng danh sách dự án không tải, kiểm tra địa chỉ gateway, trạng thái backend và cấu hình CORS cho địa chỉ Vite. [Axios client](src/api/clients.js) đọc phiên đăng nhập từ trình duyệt.
+If the dashboard cannot load projects, check the gateway URL, backend availability and CORS settings for your Vite origin. The [Axios client](src/api/clients.js) reads the session from browser storage.
 
-## Thử chỉnh sửa một vật thể
+## Find a project
 
-1. Đăng nhập, tạo hoặc mở dự án và chọn `BOX`, `CYLINDER` hoặc `CONE`.
-2. Chọn vật thể trên khung 3D. Dùng nút di chuyển hoặc xoay để thao tác trực tiếp.
-3. Để nhập chính xác, đặt vị trí X, Y, Z và góc xoay theo độ. Ví dụ, nhập `90` cho góc Y để xoay một phần tư vòng quanh trục Y. Frontend chuyển góc sang radian khi lưu.
-4. Chọn **Áp dụng và lưu**. **Đặt lại** bỏ phần đang nhập và trở về giá trị đang hiển thị trên vật thể.
-5. Nếu lưu thất bại, chọn **Lưu lại** trước khi tải lại trang hoặc rời dự án. Thay đổi chưa lưu có thể mất khi đóng trình biên tập.
+The dashboard requests 50 projects per page. Use the load-more button to append another page. If a request fails, retry without losing the projects already loaded.
 
-## Kiểm thử và đóng gói
+Search matches **loaded projects only**. Enter words from the name, description or project ID in any order. Vietnamese accents are optional. Sort by name, newest or oldest, or return to the original API order. The counter shows matches and the number of loaded projects.
 
-| Lệnh | Kết quả |
+## Edit a component
+
+1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.
+2. Select the component. Choose move or rotate and drag the control handles.
+3. For precise edits, enter the X, Y and Z coordinates and angles in degrees. For example, enter `90` for Y rotation to turn a quarter circle around that axis. The client sends radians to the API.
+4. Apply and save. Reset discards unsent input and restores the values displayed on the component.
+5. If a save fails, retry before leaving the project. A local change can disappear when you reload the editor.
+
+## Development
+
+| Command | Purpose |
 | --- | --- |
-| `npm run lint` | Kiểm tra mã bằng ESLint. |
-| `npm test` | Chạy kiểm thử Node.js với phản hồi API mô phỏng. |
-| `npm run build` | Tạo bản phát hành trong `dist/`. |
-| `npm run preview` | Phục vụ bản build để kiểm tra cục bộ. |
+| `npm run lint` | Check source files with ESLint. |
+| `npm test` | Run Node.js tests with mocked API responses. |
+| `npm run build` | Generate the production bundle in `dist/`. |
+| `npm run preview` | Serve the built application locally. |
 
-Giao diện dùng React 19 và Vite. [Các store Zustand](src/store) quản lý phiên làm việc và dữ liệu dự án. [MainCanvas](src/components/canvas/MainCanvas.jsx) hiển thị cảnh với Three.js, React Three Fiber và Drei.
+React 19 and Vite power the UI. [Zustand stores](src/store) manage sessions and project state. [MainCanvas](src/components/canvas/MainCanvas.jsx) renders the scene with Three.js, React Three Fiber and Drei.
 
 <details>
-<summary>Ảnh minh họa khác</summary>
+<summary>More screenshots</summary>
 
-![Digital Twin 2](Images/demo2.png)
-![Digital Twin 3](Images/demo3.png)
-![Digital Twin 4](Images/demo4.png)
-![Digital Twin 5](Images/demo5.png)
+![Digital Twin view 2](Images/demo2.png)
+![Digital Twin view 3](Images/demo3.png)
+![Digital Twin view 4](Images/demo4.png)
+![Digital Twin view 5](Images/demo5.png)
 
 </details>

@@ -84,6 +84,8 @@ Use Relative offset to add a signed distance to each axis. Check the resulting X
 
 Select multiple unlocked components to align centers with the last unlocked selection on one axis. With three or more, distribute between the two extremes. Review target coordinates before applying. Each component saves independently and failed IDs are listed. Undo works one saved component at a time.
 
+Place on floor moves the lowest vertex of a selected component to Y = 0 after rotation, preserving its X and Z coordinates. The change is saved and can be undone.
+
 ## Development
 
 | Command | Purpose |

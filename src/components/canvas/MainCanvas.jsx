@@ -3,6 +3,7 @@ import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { sectionPlane } from '../elements/section.js';
 import { worldBounds, overlaps } from '../elements/bounds.js';
 import { measurement, useMeasure } from '../../store/measurement.js';
 import { Line, OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
@@ -28,6 +29,9 @@ const MainCanvas = () => {
   const selected = elements.find(item => item.id === selectedElementId);
   const [checking, setChecking] = useState(false);
   const clashes = checking ? overlaps(elements.filter(el => !hidden.has(el.id))) : [];
+  const [axis, setAxis] = useState('');
+  const [cut, setCut] = useState(0);
+  const plane = sectionPlane(axis, cut);
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -50,7 +54,7 @@ const MainCanvas = () => {
   }, [focus, selectedElementId, selectElement]);
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: '#020617' }}>
-      <Canvas shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
+      <Canvas gl={{ localClippingEnabled: true }} shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
         <Suspense fallback={null}>
           <ambientLight intensity={0.4} />
           <pointLight position={[15, 15, 15]} intensity={1} castShadow />
@@ -67,7 +71,7 @@ const MainCanvas = () => {
 
           <group ref={group}>
             {elements.filter(el => !hidden.has(el.id)).map(el => (
-              <GenericElement key={el.id} element={el} isSelected={selectedElementId === el.id} />
+              <GenericElement plane={plane} key={el.id} element={el} isSelected={selectedElementId === el.id} />
             ))}
           </group>
 
@@ -112,6 +116,19 @@ const MainCanvas = () => {
           <div>Ước tính theo hộp bao · {clashes.length} cặp</div>
           {clashes.map(pair => <button style={{ display: 'block' }} key={JSON.stringify(pair)}
             onClick={() => focus(pair)}>{pair.join(' ↔ ')}</button>)}
+        </details>
+        <details style={{ color: 'white', background: '#172554', padding: 5 }}>
+          <summary>Mặt cắt {axis}</summary>
+          <select aria-label="Trục cắt" value={axis} onChange={e => setAxis(e.target.value)}>
+            <option value="">Tắt</option>
+            {['X','Y','Z'].map(a => <option key={a}>{a}</option>)}
+          </select>
+          {axis && <>
+            <input type="range" min={Math.min(-20, cut)} max={Math.max(20, cut)} step="0.1"
+              value={cut} aria-label="Dịch mặt cắt" onChange={e => setCut(Number(e.target.value))} />
+            <input type="number" style={{ width: 70 }} value={cut} step="any" aria-label="Vị trí mặt cắt"
+              onChange={e => setCut(Number(e.target.value))} />
+          </>}
         </details>
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'

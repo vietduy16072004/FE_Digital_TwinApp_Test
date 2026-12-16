@@ -44,6 +44,10 @@ The dashboard requests 50 projects per page. Use the load-more button to append 
 
 Search matches **loaded projects only**. Enter words from the name, description or project ID in any order. Vietnamese accents are optional. Sort by name, newest or oldest, or return to the original API order. The counter shows matches and the number of loaded projects.
 
+## Browse the scene
+
+Search the component list by name, ID or shape. Select a result to edit it, including components hidden behind other objects. The highlighted row follows selection in the viewport. Filtering the list leaves the scene unchanged.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

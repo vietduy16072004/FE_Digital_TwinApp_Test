@@ -1,0 +1,30 @@
+import { useState } from 'react';
+import useConstructionStore from '../../store/useConstructionStore.js';
+import { visibleElements } from '../../store/elementSearch.js';
+
+export default function SceneBrowser() {
+  const { elements, sceneId, selectedElementId, selectElement } = useConstructionStore();
+  return <BrowserList key={sceneId} items={elements} selected={selectedElementId} select={selectElement} />;
+}
+
+function BrowserList({ items, selected, select }) {
+  const [query, setQuery] = useState('');
+  const matches = visibleElements(items, query);
+  return (
+    <details open style={{ padding: '12px 20px', color: '#cbd5e1', fontSize: 13 }}>
+      <summary style={{ cursor: 'pointer' }}>Vật thể ({matches.length}/{items.length})</summary>
+      <input type="search" aria-label="Tìm vật thể" placeholder="Tên, mã hoặc loại" value={query}
+        style={{ margin: '8px 0', padding: 8, boxSizing: 'border-box', width: '100%', borderRadius: 6 }}
+        onChange={event => setQuery(event.target.value)} />
+      <div style={{ maxHeight: 135, overflowY: 'auto' }}>
+        {matches.map(item => <button key={item.id} type="button" aria-pressed={selected === item.id}
+          onClick={() => select(item.id)}
+          style={{ width: '100%', textAlign: 'left', border: 0, padding: 8, marginBottom: 3,
+            background: selected === item.id ? '#1d4ed8' : '#1e293b', color: 'white', overflowWrap: 'anywhere' }}>
+          {item.name || item.type} · {item.id}
+        </button>)}
+        {!matches.length && <span role="status">{items.length ? 'Không tìm thấy vật thể.' : 'Chưa có vật thể.'}</span>}
+      </div>
+    </details>
+  );
+}

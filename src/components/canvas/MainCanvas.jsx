@@ -19,6 +19,7 @@ import GenericElement from '../elements/GenericElement.jsx';
  * MainCanvas - Viewport 3D chính
  */
 const MainCanvas = () => {
+  const [surface, setSurface] = useState('solid');
   const { elements, selectedElementId, selectElement } = useConstructionStore();
   const hidden = new Set(useConstructionStore(state => state.hidden));
   const [grid, setGrid] = useState(readGrid);
@@ -92,7 +93,7 @@ const MainCanvas = () => {
 
           <group ref={group}>
             {elements.filter(el => !hidden.has(el.id)).map(el => (
-              <GenericElement plane={plane} key={el.id} element={el} isSelected={selectedElementId === el.id} />
+              <GenericElement surface={surface} plane={plane} key={el.id} element={el} isSelected={selectedElementId === el.id} />
             ))}
           </group>
 
@@ -158,6 +159,11 @@ const MainCanvas = () => {
           <button onClick={snapshot}>Tải ảnh PNG</button>
           {captureError && <p role="alert">Không chụp được ảnh.</p>}
         </details>
+        <select aria-label="Bề mặt" value={surface} onChange={e => setSurface(e.target.value)}>
+          <option value="solid">Bề mặt đặc</option>
+          <option value="wire">Khung dây</option>
+          <option value="type">Màu theo loại</option>
+        </select>
         <Exports elements={elements} projectId={projectId} />
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'

@@ -1,98 +1,68 @@
-# 🏗️ Digital Twin App - Construction Editor
+# Digital Twin · Trình biên tập 3D
 
-Dự án mô phỏng không gian số - thử nghiệm (Digital Twin - test) hỗ trợ biên soạn và quản lý các cấu kiện xây dựng trong môi trường 3D tương tác thời gian thực.
+[![Frontend checks](https://github.com/vietduy16072004/FE_Digital_TwinApp_Test/actions/workflows/frontend.yml/badge.svg)](https://github.com/vietduy16072004/FE_Digital_TwinApp_Test/actions/workflows/frontend.yml)
 
------
+Ứng dụng React cho phép quản lý dự án, phân quyền thành viên và bố trí các cấu kiện trong không gian 3D. Người dùng có thể kéo vật thể trực tiếp hoặc nhập vị trí và góc xoay theo từng trục.
 
-## 🛠️ Công nghệ & Thư viện sử dụng
+![Giao diện Digital Twin](Images/demo1.png)
 
-| Thư viện | Vai trò |
-| :--- | :--- |
-| **React + Vite** | Framework chính, tối ưu tốc độ phản hồi HMR. |
-| **Three.js** | Core engine xử lý đồ họa WebGL. |
-| **@react-three/fiber** | Render Three.js bằng cú pháp React component. |
-| **@react-three/drei** | Thư viện bổ trợ (Grid, TransformControls, Environment, ContactShadows). |
-| **Zustand** | Quản lý trạng thái (State Management) tập trung và đồng bộ dữ liệu. |
-| **Axios** | Thực hiện các yêu cầu HTTP (API calls) tới cổng Gateway. |
-| **Lucide React** | Bộ thư viện icon vector cao cấp cho giao diện người dùng. |
+## Chạy frontend
 
------
+Dùng Node.js 24, npm và trình duyệt hỗ trợ WebGL. Repo này chỉ chứa frontend. Đăng nhập, tải dự án và lưu vật thể cần API Gateway chạy riêng.
 
-## Kiến trúc Hệ thống (Microservices)
-
-Ứng dụng tương tác với hệ thống Backend gồm 6 dịch vụ cốt lõi:
-
-* **Auth Service:** Quản lý đăng nhập, đăng ký, bảo mật JWT và hồ sơ người dùng.
-* **Project Service:** Quản lý danh sách, thông tin và môi trường của các dự án.
-* **Project Member Service:** Phân quyền và quản lý nhân sự (ADMIN, EDITOR, VIEWER).
-* **Element Service:** Lưu trữ thông tin định danh và tọa độ (Transform) của khối 3D.
-* **Element Detail Service:** Quản lý chi tiết từng mặt (Face) và tỷ lệ của cấu kiện.
-* **Material Service:** Thư viện vật liệu (Thép, Gỗ, Bê tông...) áp dụng cho cấu kiện.
-
-## 💡 Các phương pháp & Chức năng chính
-
-### 1\. Quản lý dữ liệu tập trung (Zustand Store)
-
-Toàn bộ thông tin về vị trí (`position`), góc xoay (`rotation`), loại hình dạng (`geometry`) và vật liệu (`materialId`) được lưu trữ tập trung. Điều này giúp đồng bộ dữ liệu giữa bảng điều khiển UI và không gian 3D.
-
-### 2\. Tương tác vật thể (Transform Gizmo)
-
-Sử dụng phương pháp **TransformControls** để cung cấp các mũi tên điều hướng. Người dùng có thể:
-
-  * **Move Mode (G):** Di chuyển khối tự do trên mặt phẳng.
-  * **Rotate Mode (R):** Xoay khối theo các trục X, Y, Z để điều chỉnh hướng cấu kiện.
-
-### 3\. Thuật toán cố định cao độ (Grounding Logic)
-
-* **Thuật toán Chống sụp sàn (Anti-Sinking):** Đảm bảo đáy cấu kiện luôn nằm trên mặt sàn hoặc mặt khối khác thông qua công thức:
-
-<div align="center">
-
-# $$\mathbf{y = \frac{height}{2}}$$
-
-</div>
-
-  * **Snap to Grid (Bắt điểm):** Tự động căn chỉnh tọa độ về bội số của 0.5 đơn vị, giúp các khối luôn khít nhau tuyệt đối trên lưới.
-  * **Selection UX:** Hệ thống phản hồi thị giác bằng màu sắc (Rose highlight) khi vật thể được chọn.
-  * **Material Library:** Thư viện vật liệu PBR (Steel, Wood, Concrete, Plastic) với các thông số độ bóng và độ nhám thực tế.
-
------
-
-## 🚀 Hướng dẫn Cài đặt & Khởi chạy
-
-Nếu bạn vừa pull dự án này từ Git về hoặc thiếu thư viện, hãy thực hiện các bước sau:
-
-### 1\. Tải về và Cài đặt thư viện
-
-Mở Terminal tại thư mục dự án và chạy lệnh để tải toàn bộ các gói phụ thuộc (dependencies) trong file `package.json`:
-
-```bash
-npm install
-```
-
-### 2\. Chạy môi trường Phát triển
-
-Sau khi cài đặt xong, khởi chạy server local để xem giao diện:
-
-```bash
+```sh
+npm ci
 npm run dev
 ```
 
-Sau đó, truy cập địa chỉ: `http://localhost:5173` trên trình duyệt.
+Mở địa chỉ Vite in ra trong terminal, thường là [localhost:5173](http://localhost:5173). Phần đồ họa 3D chỉ được tải khi vào trình biên tập.
 
-### 3\. Lưu ý khi làm việc với Git
+### Kết nối API Gateway
 
-  * Chỉ cần chạy lại `npm install` sau khi `git pull`.
-  ![Frontend Demo 1](Images/demo1.png) 
-  ![Frontend Demo 2](Images/demo2.png)
-  ![Frontend Demo 3](Images/demo3.png)
-  ![Frontend Demo 4](Images/demo4.png)
-  ![Frontend Demo 5](Images/demo5.png)
------
+Mặc định ứng dụng gọi `http://localhost:3000/api`. Để thay đổi, sao chép [.env.example](.env.example) thành `.env.local` và đặt địa chỉ bao gồm tiền tố API.
 
-## 🎹 Phím tắt thao tác (Roadmap)
+```dotenv
+VITE_API_BASE_URL=http://localhost:3000/api
+```
 
-  * **G**: Chuyển sang chế độ Di chuyển (Grab/Move).
-  * **R**: Chuyển sang chế độ Xoay (Rotate).
-  * **D**: Duplicate: Nhân bản cấu kiện đang chọn.
-  * **Delete**: Xóa cấu kiện đang chọn.
+Có thể dùng `/api` khi máy chủ web đã chuyển tiếp đường dẫn này tới gateway. Khởi động lại Vite sau khi thay đổi. Với bản phát hành, đặt biến trước khi chạy `npm run build`. Giá trị `VITE_*` xuất hiện trong mã trình duyệt nên không đặt khóa bí mật vào đây.
+
+| Chức năng | Đường dẫn tương đối với API Gateway |
+| --- | --- |
+| Đăng ký và đăng nhập | `POST /auth/register`, `POST /auth/login` |
+| Danh sách và tạo dự án | `GET /projects`, `POST /projects` |
+| Thành viên | `/projects/{projectId}/members` |
+| Tải và thêm vật thể | `GET /projects/{projectId}/elements`, `POST /projects/{projectId}/elements` |
+| Lưu vị trí và góc xoay | `PUT /elements/{elementId}` |
+| Chi tiết từng mặt | `/elements/{elementId}/details` |
+
+Nếu trang mở được nhưng danh sách dự án không tải, kiểm tra địa chỉ gateway, trạng thái backend và cấu hình CORS cho địa chỉ Vite. [Axios client](src/api/clients.js) đọc phiên đăng nhập từ trình duyệt.
+
+## Thử chỉnh sửa một vật thể
+
+1. Đăng nhập, tạo hoặc mở dự án và chọn `BOX`, `CYLINDER` hoặc `CONE`.
+2. Chọn vật thể trên khung 3D. Dùng nút di chuyển hoặc xoay để thao tác trực tiếp.
+3. Để nhập chính xác, đặt vị trí X, Y, Z và góc xoay theo độ. Ví dụ, nhập `90` cho góc Y để xoay một phần tư vòng quanh trục Y. Frontend chuyển góc sang radian khi lưu.
+4. Chọn **Áp dụng và lưu**. **Đặt lại** bỏ phần đang nhập và trở về giá trị đang hiển thị trên vật thể.
+5. Nếu lưu thất bại, chọn **Lưu lại** trước khi tải lại trang hoặc rời dự án. Thay đổi chưa lưu có thể mất khi đóng trình biên tập.
+
+## Kiểm thử và đóng gói
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `npm run lint` | Kiểm tra mã bằng ESLint. |
+| `npm test` | Chạy kiểm thử Node.js với phản hồi API mô phỏng. |
+| `npm run build` | Tạo bản phát hành trong `dist/`. |
+| `npm run preview` | Phục vụ bản build để kiểm tra cục bộ. |
+
+Giao diện dùng React 19 và Vite. [Các store Zustand](src/store) quản lý phiên làm việc và dữ liệu dự án. [MainCanvas](src/components/canvas/MainCanvas.jsx) hiển thị cảnh với Three.js, React Three Fiber và Drei.
+
+<details>
+<summary>Ảnh minh họa khác</summary>
+
+![Digital Twin 2](Images/demo2.png)
+![Digital Twin 3](Images/demo3.png)
+![Digital Twin 4](Images/demo4.png)
+![Digital Twin 5](Images/demo5.png)
+
+</details>

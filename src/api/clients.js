@@ -1,8 +1,9 @@
 import axios from 'axios';
+import { gatewayUrl } from './gatewayUrl.js';
 
 // Khởi tạo instance axios kết nối đến API Gateway
 const apiClient = axios.create({
-  baseURL: 'http://localhost:3000/api', // Cổng của API Gateway
+  baseURL: gatewayUrl(import.meta.env?.VITE_API_BASE_URL),
   headers: {
     'Content-Type': 'application/json',
   },

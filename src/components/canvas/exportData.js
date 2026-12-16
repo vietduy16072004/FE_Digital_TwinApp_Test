@@ -50,11 +50,13 @@ export function compare(previous, current) {
   }
   const before = index(previous);
   const after = index(current);
-  const changes = { added: [], removed: [], moved: [], rotated: [] };
+  const changes = { added: [], removed: [], moved: [], rotated: [], renamed: [], retyped: [] };
   for (const [id, item] of after) {
     const old = before.get(id);
     if (!old) changes.added.push(id);
     else {
+      if (item.name !== old.name) changes.renamed.push(id);
+      if (item.type !== old.type) changes.retyped.push(id);
       if (item.position.some((v, i) => v !== old.position[i])) changes.moved.push(id);
       if (item.rotation.some((v, i) => v !== old.rotation[i])) changes.rotated.push(id);
     }

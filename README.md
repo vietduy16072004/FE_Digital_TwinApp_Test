@@ -106,7 +106,7 @@ Export GLB to open the current geometry in a glTF viewer. The file contains all 
 
 Export a version 1 JSON snapshot of the loaded scene. The file includes the project ID, component IDs, names, types, XYZ positions and rotations in radians. It omits account, session and membership fields. Local edits are included, even if not yet saved.
 
-Compare an earlier JSON snapshot (up to 10 MB) in the export panel to see added, missing, moved and rotated component IDs. Comparison runs locally against the current project and never applies changes.
+Compare an earlier JSON snapshot (up to 10 MB) in the export panel to see added, missing, moved, rotated, renamed and retyped component IDs. Comparison runs locally against the current project and never applies changes.
 
 The viewport surface menu switches between solid, wireframe and colors by component type. Selected components remain blue. These display settings do not change the model or GLB export.
 

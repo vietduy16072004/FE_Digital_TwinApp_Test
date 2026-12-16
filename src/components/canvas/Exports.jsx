@@ -26,8 +26,12 @@ export default function Exports({ elements, projectId }) {
       try {
         if (file.size > 10000000) throw Error();
         const diff = compare(JSON.parse(await file.text()), snapshot(projectId, elements));
-        setStatus(['Thêm', 'Thiếu', 'Di chuyển', 'Xoay'].map((label, i) =>
-          label + ': ' + (Object.values(diff)[i].join(', ') || '—')).join(' · '));
+        const labels = {
+          added: 'Thêm', removed: 'Thiếu', moved: 'Di chuyển', rotated: 'Xoay',
+          renamed: 'Đổi tên', retyped: 'Đổi loại',
+        };
+        setStatus(Object.entries(labels).map(([key, label]) =>
+          label + ': ' + (diff[key].join(', ') || '—')).join(' · '));
       } catch { setStatus('Tệp không hợp lệ, quá 10 MB hoặc khác dự án.'); }
     }} /></label>
     <span style={{ display: 'block', maxWidth: 280, maxHeight: 130, overflow: 'auto' }} role="status">{status}</span>

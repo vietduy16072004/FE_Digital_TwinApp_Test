@@ -8,6 +8,8 @@ import useConstructionStore from '../../store/useConstructionStore.js';
  */
 const GenericElement = ({ element, isSelected }) => {
   const mesh = useRef();
+  const translationSnap = useConstructionStore(state => state.translationSnap);
+  const rotationSnap = useConstructionStore(state => state.rotationSnap);
   const mode = useConstructionStore(state => state.transformMode);
   const updateTransform = useConstructionStore(state => state.updateTransform);
   const selectElement = useConstructionStore(state => state.selectElement);
@@ -45,6 +47,8 @@ const GenericElement = ({ element, isSelected }) => {
           enabled={!element.savingTransform}
           object={mesh}
           mode={mode}
+          translationSnap={translationSnap}
+          rotationSnap={rotationSnap}
           onMouseUp={() => {
             const { position, rotation } = mesh.current;
             updateTransform(element.id, position.toArray(), [rotation.x, rotation.y, rotation.z]);

@@ -15,6 +15,7 @@ const ConstructionPanel = () => {
   const { currentProject } = useProjectStore();
   const { loading, sceneError, fetchElements, elements, selectedElementId, transformMode, setTransformMode, addElement } = useConstructionStore();
 
+  const { translationSnap, rotationSnap, setSnap } = useConstructionStore();
   const selectedElement = elements.find(el => el.id === selectedElementId);
 
   return (
@@ -67,6 +68,20 @@ const ConstructionPanel = () => {
               onClick={() => useConstructionStore.getState().toggleLock(selectedElement.id)}>
               {selectedElement.locked ? 'Mở khóa vị trí' : 'Khóa vị trí'}
             </button>
+            <div style={{ color: '#cbd5e1', marginBottom: 12, fontSize: 13 }}>
+              <label>Bước kéo
+                <select value={translationSnap ?? 0} onChange={e => setSnap('translate', e.target.value)}>
+                  <option value="0">Tự do</option>
+                  {[0.1, 0.5, 1, 5].map(n => <option key={n} value={n}>{n}</option>)}
+                </select>
+              </label>
+              <label> Bước xoay
+                <select value={Math.round(rotationSnap * 180 / Math.PI)} onChange={e => setSnap('rotate', e.target.value)}>
+                  <option value="0">Tự do</option>
+                  {[5, 15, 30, 45, 90].map(n => <option key={n} value={n}>{n}°</option>)}
+                </select>
+              </label>
+            </div>
             <TransformForm element={selectedElement} />
 
             {/* QUẢN LÝ ELEMENT DETAIL (Microservice Element Detail) */}

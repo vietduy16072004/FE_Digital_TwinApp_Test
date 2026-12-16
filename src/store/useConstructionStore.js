@@ -28,6 +28,14 @@ const useConstructionStore = create((set, get) => ({
   elements: [],
   selectedElementId: null,
   currentDetails: [], 
+  translationSnap: null,
+  rotationSnap: null,
+  setSnap: (mode, step) => {
+    const value = Number(step);
+    const positive = Number.isFinite(value) && value > 0;
+    if (mode === 'translate') set({ translationSnap: positive ? value : null });
+    if (mode === 'rotate') set({ rotationSnap: positive ? value * Math.PI / 180 : null });
+  },
   transformMode: 'translate',
   loading: false,
 

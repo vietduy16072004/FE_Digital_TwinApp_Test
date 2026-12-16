@@ -23,3 +23,13 @@ export function csv(elements) {
   });
   return '\uFEFFid,name,type,x,y,z,rx_deg,ry_deg,rz_deg,status\r\n' + rows.join('\r\n');
 }
+
+export function snapshot(projectId, elements) {
+  return {
+    version: 1, projectId,
+    elements: elements.map(item => ({
+      id: item.id, name: item.name ?? '', type: item.type,
+      ...meshTransform(item),
+    })),
+  };
+}

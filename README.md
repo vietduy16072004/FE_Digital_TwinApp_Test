@@ -104,6 +104,8 @@ Export a CSV inventory from the viewport. It includes all loaded components, inc
 
 Export GLB to open the current geometry in a glTF viewer. The file contains all loaded components with their transforms and a neutral material. Editor controls, clipping planes, floor, grid and measurement guides are excluded.
 
+Export a version 1 JSON snapshot of the loaded scene. The file includes the project ID, component IDs, names, types, XYZ positions and rotations in radians. It omits account, session and membership fields. Local edits are included, even if not yet saved.
+
 ## Development
 
 | Command | Purpose |

@@ -114,6 +114,8 @@ Use the up and down controls to reorder saved viewpoints. Start a presentation a
 
 When a transform is pending or failed, leaving for the dashboard, profile or sign-out requires confirmation. Reload and close use the native browser warning when supported. Successful saves clear the warning. Confirming departure can discard unsaved edits.
 
+The construction panel lists pending and failed transform saves. Retry sends at most ten eligible updates sequentially per click, skips locked or busy components, and shows the last result for each attempted ID. It stops on scene change and never repeats creation requests.
+
 ## Development
 
 | Command | Purpose |

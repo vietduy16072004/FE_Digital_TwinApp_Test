@@ -1,3 +1,4 @@
+import RetryEdits from './RetryEdits.jsx';
 import { dimensions, grounded } from '../elements/bounds.js';
 import Align from './Align.jsx';
 import SceneBrowser from './SceneBrowser.jsx';
@@ -49,6 +50,7 @@ const ConstructionPanel = () => {
       <div style={{ padding: '8px 20px', color: '#fda4af' }}>
         <button disabled={busy || !past.length} onClick={() => replay(true)}>Hoàn tác</button>
         <button disabled={busy || !future.length} onClick={() => replay(false)}>Làm lại</button>
+        <RetryEdits key={useConstructionStore.getState().sceneId} />
         {historyError && <p role="alert">Không thể áp dụng. Kiểm tra khóa và kết nối.</p>}
       </div>
       <SceneBrowser />

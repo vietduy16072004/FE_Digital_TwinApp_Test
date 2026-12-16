@@ -86,6 +86,8 @@ Select multiple unlocked components to align centers with the last unlocked sele
 
 Place on floor moves the lowest vertex of a selected component to Y = 0 after rotation, preserving its X and Z coordinates. The change is saved and can be undone.
 
+Enable distance measurement, then select two surface points on components. The yellow line and readout use model units. Pick again to start over or stop measuring to resume editing.
+
 ## Development
 
 | Command | Purpose |

@@ -3,7 +3,8 @@ import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
+import { measurement, useMeasure } from '../../store/measurement.js';
+import { Line, OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
 import useConstructionStore from '../../store/useConstructionStore.js';
 import GenericElement from '../elements/GenericElement.jsx';
 
@@ -19,6 +20,10 @@ const MainCanvas = () => {
     saveGrid(next);
     setGrid(next);
   };
+  const { mode, points, start } = useMeasure();
+  const scene = useConstructionStore(state => state.sceneId);
+  useEffect(() => { start(''); }, [scene, start]);
+  const result = measurement(points);
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -62,6 +67,11 @@ const MainCanvas = () => {
             ))}
           </group>
 
+          {points.map((point, i) => <mesh key={i} position={point}>
+            <sphereGeometry args={[0.045, 12, 12]} />
+            <meshBasicMaterial color="#facc15" depthTest={false} />
+          </mesh>)}
+          {points.length > 1 && <Line points={points} color="#facc15" lineWidth={3} depthTest={false} />}
           <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />
         </Suspense>
       </Canvas>
@@ -85,6 +95,13 @@ const MainCanvas = () => {
             {[5, 10, 20].map(n => <option key={n}>{n}</option>)}
           </select></label>
         </details>
+        <button aria-pressed={mode === 'distance'} onClick={() => start(mode === 'distance' ? '' : 'distance')}>
+          {mode === 'distance' ? 'Dừng đo' : 'Đo khoảng cách'}
+        </button>
+        {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
+          <output>{result == null ? 'Chọn hai điểm trên vật thể' : result.toFixed(3) + ' đơn vị mô hình'}</output>
+          <button onClick={() => start(mode)}>Đo lại</button>
+        </div>}
       </div>
     </div>
   );

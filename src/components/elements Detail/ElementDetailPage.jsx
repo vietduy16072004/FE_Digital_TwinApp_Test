@@ -8,12 +8,22 @@ import useConstructionStore from '../../store/useConstructionStore';
  */
 const ElementDetailPage = ({ elementId }) => {
   const { currentDetails, createElementDetail, loading } = useConstructionStore();
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [formData, setFormData] = useState({ faceName: 'MAIN', materialId: 'STEEL_ID', scale: 1 });
 
   const handleAdd = async (e) => {
     e.preventDefault();
-    await createElementDetail(elementId, formData);
+    if (saving) return;
+    setSaving(true);
+    setFailed(false);
+    const saved = await createElementDetail(elementId, formData);
+    setSaving(false);
+    if (!saved) {
+      setFailed(true);
+      return;
+    }
     setIsAdding(false);
     setFormData({ faceName: 'MAIN', materialId: 'STEEL_ID', scale: 1 });
   };
@@ -23,7 +33,7 @@ const ElementDetailPage = ({ elementId }) => {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
         <h4 style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '1px' }}>Cấu hình chi tiết mặt</h4>
         <button 
-          onClick={() => setIsAdding(!isAdding)}
+          disabled={saving} onClick={() => { setFailed(false); setIsAdding(!isAdding); }}
           style={{ background: 'rgba(59, 130, 246, 0.1)', border: 'none', color: '#3b82f6', padding: '4px', borderRadius: '6px', cursor: 'pointer' }}
         >
           {isAdding ? <X size={16} /> : <Plus size={16} />}
@@ -56,8 +66,9 @@ const ElementDetailPage = ({ elementId }) => {
               <option value="PLASTIC_ID">Nhựa tổng hợp</option>
             </select>
           </div>
-          <button type="submit" disabled={loading} style={{ width: '100%', padding: '10px', background: '#3b82f6', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
-            {loading ? 'ĐANG LƯU...' : 'LƯU CẤU HÌNH'}
+          {failed && <p role="alert">Không thể lưu cấu hình. Vui lòng thử lại.</p>}
+          <button type="submit" disabled={loading || saving} style={{ width: '100%', padding: '10px', background: '#3b82f6', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', fontSize: '12px', cursor: 'pointer' }}>
+            {saving ? 'ĐANG LƯU...' : 'LƯU CẤU HÌNH'}
           </button>
         </form>
       )}

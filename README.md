@@ -100,6 +100,8 @@ Name a camera view to store its position and target in this browser, scoped to y
 
 Open PNG to capture the current viewport. Clean capture hides the grid, selection bounds and transform controls for the image. The original view is restored immediately, including after a failed capture.
 
+Export a CSV inventory from the viewport. It includes all loaded components, including hidden ones, with model coordinates, rotation in degrees and saved, pending or unsaved status. The UTF-8 file escapes spreadsheet formula prefixes.
+
 ## Development
 
 | Command | Purpose |

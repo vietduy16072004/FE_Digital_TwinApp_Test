@@ -1,3 +1,4 @@
+import { useMeasure } from '../../store/measurement.js';
 import React, { useRef } from 'react';
 import { TransformControls } from '@react-three/drei';
 import { meshTransform } from './meshTransform.js';
@@ -7,6 +8,7 @@ import useConstructionStore from '../../store/useConstructionStore.js';
  * GenericElement - Mesh hiển thị vật thể 3D
  */
 const GenericElement = ({ element, isSelected }) => {
+  const measuring = useMeasure(state => state.mode);
   const mesh = useRef();
   const translationSnap = useConstructionStore(state => state.translationSnap);
   const rotationSnap = useConstructionStore(state => state.rotationSnap);
@@ -31,6 +33,7 @@ const GenericElement = ({ element, isSelected }) => {
         {...meshTransform(element)}
         onClick={(e) => {
           e.stopPropagation();
+          if (useMeasure.getState().pick(e.point)) return;
           if (e.ctrlKey || e.metaKey) useConstructionStore.getState().toggleSelection(element.id);
           else selectElement(element.id);
         }}
@@ -44,7 +47,7 @@ const GenericElement = ({ element, isSelected }) => {
           roughness={0.2}
         />
       </mesh>
-      {isSelected && !element.locked && (
+      {isSelected && !measuring && !element.locked && (
         <TransformControls
           enabled={!element.savingTransform}
           object={mesh}

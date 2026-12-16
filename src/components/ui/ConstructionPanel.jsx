@@ -1,4 +1,4 @@
-import { grounded } from '../elements/bounds.js';
+import { dimensions, grounded } from '../elements/bounds.js';
 import Align from './Align.jsx';
 import SceneBrowser from './SceneBrowser.jsx';
 import TransformForm from './TransformForm.jsx';
@@ -97,6 +97,9 @@ const ConstructionPanel = () => {
                 const next = grounded(selectedElement);
                 useConstructionStore.getState().updateTransform(selectedElement.id, next.position, next.rotation);
               }}>Đặt lên sàn</button>
+            <p style={{ fontSize: 13, color: '#7dd3fc' }}>
+              Kích thước bao (X, Y, Z) · {dimensions(selectedElement).map(n => n.toFixed(3)).join(' × ')}
+            </p>
             <TransformForm element={selectedElement} />
 
             {/* QUẢN LÝ ELEMENT DETAIL (Microservice Element Detail) */}

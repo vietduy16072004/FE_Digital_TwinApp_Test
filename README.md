@@ -90,6 +90,8 @@ Enable distance measurement, then select two surface points on components. The y
 
 To measure an angle, select three points with the vertex second. The readout uses degrees. If a side has zero length, restart and choose distinct points.
 
+Select a component to see a blue bounding box and its X, Y and Z dimensions along world axes. Values update after rotation. The box is hidden while measuring.
+
 ## Development
 
 | Command | Purpose |

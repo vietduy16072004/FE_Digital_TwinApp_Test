@@ -1,4 +1,4 @@
-import { frameObjects } from './view.js';
+import { frameObjects, orient } from './view.js';
 import React, { Suspense, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
@@ -47,6 +47,13 @@ const MainCanvas = () => {
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button disabled={selectedElementId == null} onClick={() => focus(selectedElementId)}>Lấy nét</button>
         <button disabled={!elements.length} onClick={() => focus(null)}>Toàn cảnh</button>
+        <select aria-label="Góc nhìn" value="" onChange={e => orient(orbit.current, e.target.value)}>
+          <option value="" disabled>Góc nhìn</option>
+          <option value="front">Mặt trước</option>
+          <option value="side">Mặt bên</option>
+          <option value="top">Từ trên</option>
+          <option value="iso">Phối cảnh</option>
+        </select>
       </div>
     </div>
   );

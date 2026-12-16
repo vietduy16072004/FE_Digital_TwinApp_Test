@@ -50,6 +50,8 @@ Search the component list by name, ID or shape. Select a result to edit it, incl
 
 Use Focus to center the selected component or Overview to fit the entire scene. Both actions preserve the viewing direction and account for the viewport aspect ratio.
 
+The view menu switches between front, side, top and diagonal perspectives. Each preset keeps the orbit center and viewing distance.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

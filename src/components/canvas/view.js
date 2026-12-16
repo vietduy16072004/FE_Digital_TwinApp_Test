@@ -16,3 +16,12 @@ export function frameObjects(orbit, objects) {
   orbit.target.copy(center);
   orbit.update();
 }
+
+export function orient(orbit, view) {
+  const axes = { front: [0, 0, 1], side: [1, 0, 0], top: [0, 1, 0.000001], iso: [1, 1, 1] };
+  if (!orbit || !axes[view]) return;
+  const { object: camera, target } = orbit;
+  const distance = camera.position.distanceTo(target);
+  camera.position.copy(target).add(new Vector3(...axes[view]).setLength(distance));
+  orbit.update();
+}

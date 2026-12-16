@@ -76,6 +76,8 @@ Open Grid to hide the reference grid or change the cell spacing and number of ce
 4. Apply and save. Reset discards unsent input and restores the values displayed on the component.
 5. If a save fails, retry before leaving the project. A local change can disappear when you reload the editor.
 
+Undo and redo cover the last 50 saved transforms in the current scene. Each drag counts once. Resolve pending or failed saves before replaying. A failed replay leaves the history cursor in place. Reloading clears history.
+
 ## Development
 
 | Command | Purpose |

@@ -66,6 +66,8 @@ Lock a selected component to prevent accidental dragging and numeric edits. You 
 
 Choose translation increments in model units and rotation increments in degrees for the drag handles. Select free movement to disable snapping. Direct numerical input stays precise.
 
+Open Grid to hide the reference grid or change the cell spacing and number of cells per major line. These browser preferences do not change model coordinates or snapping.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

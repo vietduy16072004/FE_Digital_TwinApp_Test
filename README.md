@@ -94,6 +94,8 @@ Select a component to see a blue bounding box and its X, Y and Z dimensions alon
 
 Open the clash check to list pairs of visible components with overlapping world-axis boxes. Select a pair to frame it. Touching faces are excluded. This approximation may report false positives for curved or rotated geometry.
 
+Open Section, select a world axis and move the slider or enter an exact coordinate. The viewport hides surfaces beyond that plane. Switch the axis off to restore them. This view setting never changes the saved geometry.
+
 ## Development
 
 | Command | Purpose |

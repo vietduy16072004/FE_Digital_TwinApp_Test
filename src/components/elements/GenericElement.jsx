@@ -7,7 +7,7 @@ import useConstructionStore from '../../store/useConstructionStore.js';
 /**
  * GenericElement - Mesh hiển thị vật thể 3D
  */
-const GenericElement = ({ element, isSelected }) => {
+const GenericElement = ({ element, isSelected, plane }) => {
   const measuring = useMeasure(state => state.mode);
   const mesh = useRef();
   const translationSnap = useConstructionStore(state => state.translationSnap);
@@ -32,6 +32,7 @@ const GenericElement = ({ element, isSelected }) => {
         userData={{ elementId: element.id }}
         {...meshTransform(element)}
         onClick={(e) => {
+          if (plane && plane.distanceToPoint(e.point) < 0) return;
           e.stopPropagation();
           if (useMeasure.getState().pick(e.point)) return;
           if (e.ctrlKey || e.metaKey) useConstructionStore.getState().toggleSelection(element.id);
@@ -42,6 +43,7 @@ const GenericElement = ({ element, isSelected }) => {
       >
         {getGeometry()}
         <meshStandardMaterial
+          clippingPlanes={plane ? [plane] : null}
           color={multi || isSelected ? "#3b82f6" : "#94a3b8"}
           metalness={0.7}
           roughness={0.2}

@@ -40,7 +40,7 @@ const GenericElement = ({ element, isSelected }) => {
           roughness={0.2}
         />
       </mesh>
-      {isSelected && (
+      {isSelected && !element.locked && (
         <TransformControls
           enabled={!element.savingTransform}
           object={mesh}

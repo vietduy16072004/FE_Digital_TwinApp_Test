@@ -62,6 +62,8 @@ With a component selected, press **G** to move, **R** to rotate, **F** to focus 
 
 Hide the selected component or isolate it to hide the others. Hidden components leave the viewport and cannot be picked there. Select a hidden row to reveal it, or show all. Visibility resets when the scene reloads.
 
+Lock a selected component to prevent accidental dragging and numeric edits. You can still inspect its properties. Locks are local to the loaded scene and do not grant or restrict server permissions.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

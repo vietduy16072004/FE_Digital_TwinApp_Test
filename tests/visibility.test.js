@@ -13,3 +13,13 @@ test('isolation never removes geometry and hiding clears selection', () => {
   assert.equal(store.getState().elements.length, 2);
   assert.deepEqual(store.getState().hidden, []);
 });
+
+test('locked components reject numerical and pointer edits before sending requests', async () => {
+  store.setState({ elements: [{ id: 1 }] });
+  const { toggleLock, updateTransform } = store.getState();
+  toggleLock(1);
+  assert.equal(await updateTransform(1, [1,2,3], [0,0,0]), false);
+  assert.deepEqual(store.getState().elements, [{ id: 1, locked: true }]);
+  toggleLock(1);
+  assert.equal(store.getState().elements[0].locked, false);
+});

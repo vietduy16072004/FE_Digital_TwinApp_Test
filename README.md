@@ -60,6 +60,8 @@ The view menu switches between front, side, top and diagonal perspectives. Each 
 
 With a component selected, press **G** to move, **R** to rotate, **F** to focus or **Esc** to deselect. Shortcuts pause in form fields and dialogs.
 
+Hide the selected component or isolate it to hide the others. Hidden components leave the viewport and cannot be picked there. Select a hidden row to reveal it, or show all. Visibility resets when the scene reloads.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

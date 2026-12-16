@@ -11,6 +11,7 @@ import GenericElement from '../elements/GenericElement.jsx';
  */
 const MainCanvas = () => {
   const { elements, selectedElementId, selectElement } = useConstructionStore();
+  const hidden = new Set(useConstructionStore(state => state.hidden));
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -49,7 +50,7 @@ const MainCanvas = () => {
           </mesh>
 
           <group ref={group}>
-            {elements.map(el => (
+            {elements.filter(el => !hidden.has(el.id)).map(el => (
               <GenericElement key={el.id} element={el} isSelected={selectedElementId === el.id} />
             ))}
           </group>

@@ -7,6 +7,18 @@ import apiClient from '../api/clients.js';
  */
 const useConstructionStore = create((set, get) => ({
   sceneId: 0,
+  hidden: [],
+  showAll: () => set({ hidden: [] }),
+  hideSelected: () => {
+    const { selectedElementId, hidden, selectElement } = get();
+    if (selectedElementId == null) return;
+    set({ hidden: [...hidden, selectedElementId] });
+    selectElement(null);
+  },
+  isolateSelected: () => {
+    const { elements, selectedElementId } = get();
+    if (selectedElementId != null) set({ hidden: elements.map(el => el.id).filter(id => id !== selectedElementId) });
+  },
   detailRequest: 0,
   sceneError: null,
   elements: [],
@@ -20,7 +32,7 @@ const useConstructionStore = create((set, get) => ({
     if (!projectId) return;
     const sceneId = get().sceneId + 1;
     set({
-      sceneId, loading: true, sceneError: null, elements: [],
+      sceneId, hidden: [], loading: true, sceneError: null, elements: [],
       selectedElementId: null, currentDetails: [], detailRequest: get().detailRequest + 1,
     });
     try {
@@ -122,7 +134,7 @@ const useConstructionStore = create((set, get) => ({
 
   setTransformMode: (mode) => set({ transformMode: mode }),
   selectElement: (id) => {
-    set({ selectedElementId: id, currentDetails: [] });
+    set({ hidden: get().hidden.filter(key => key !== id), selectedElementId: id, currentDetails: [] });
     if (id) get().fetchElementDetails(id);
 
   },

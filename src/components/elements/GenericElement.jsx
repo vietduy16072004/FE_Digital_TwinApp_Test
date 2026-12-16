@@ -41,6 +41,7 @@ const GenericElement = ({ element, isSelected }) => {
       </mesh>
       {isSelected && (
         <TransformControls
+          enabled={!element.savingTransform}
           object={mesh}
           mode={mode}
           onMouseUp={() => {

@@ -3,6 +3,9 @@ import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
+import Bookmarks from './Bookmarks.jsx';
+import useAuthStore from '../../store/useAuthStore.js';
+import useProjectStore from '../../store/useProjectStore.js';
 import { sectionPlane } from '../elements/section.js';
 import { worldBounds, overlaps } from '../elements/bounds.js';
 import { measurement, useMeasure } from '../../store/measurement.js';
@@ -32,6 +35,8 @@ const MainCanvas = () => {
   const [axis, setAxis] = useState('');
   const [cut, setCut] = useState(0);
   const plane = sectionPlane(axis, cut);
+  const userId = useAuthStore(state => state.user?.id);
+  const projectId = useProjectStore(state => state.currentProject?.id);
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -130,6 +135,7 @@ const MainCanvas = () => {
               onChange={e => setCut(Number(e.target.value))} />
           </>}
         </details>
+        {projectId && <Bookmarks key={projectId} storageKey={JSON.stringify(['views', userId, projectId])} orbit={orbit} />}
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'
             ? result != null ? result.toFixed(2) + '°' : points.length === 3 ? 'Điểm trùng, hãy đo lại' : 'Chọn ba điểm, đỉnh ở giữa'

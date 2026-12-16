@@ -1,3 +1,4 @@
+import ViewportBoundary from './ViewportBoundary.jsx';
 import { readLight, saveLight, graphics } from './graphics.js';
 import { frameObjects, orient } from './view.js';
 import { viewportCommand } from './shortcuts.js';
@@ -78,6 +79,7 @@ const MainCanvas = () => {
   }, [focus, selectedElementId, selectElement]);
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: '#020617' }}>
+      <ViewportBoundary onFailure={() => { viewport.current = null; }}>
       <Canvas onCreated={state => { viewport.current = state; }} gl={{ localClippingEnabled: true }} {...graphics(light)} camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
         <Suspense fallback={null}>
           <ambientLight intensity={0.4} />
@@ -108,6 +110,7 @@ const MainCanvas = () => {
           {!light && <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />}
         </Suspense>
       </Canvas>
+      </ViewportBoundary>
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
         <button disabled={selectedElementId == null} onClick={() => focus(selectedElementId)}>Lấy nét</button>
         <button disabled={!elements.length} onClick={() => focus(null)}>Toàn cảnh</button>

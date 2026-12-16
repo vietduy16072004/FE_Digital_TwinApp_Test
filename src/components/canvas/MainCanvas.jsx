@@ -1,3 +1,4 @@
+import { readLight, saveLight, graphics } from './graphics.js';
 import { frameObjects, orient } from './view.js';
 import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
@@ -22,6 +23,7 @@ const MainCanvas = () => {
   const [surface, setSurface] = useState('solid');
   const { elements, selectedElementId, selectElement } = useConstructionStore();
   const hidden = new Set(useConstructionStore(state => state.hidden));
+  const [light, setLight] = useState(readLight);
   const [grid, setGrid] = useState(readGrid);
   const changeGrid = patch => {
     const next = { ...grid, ...patch };
@@ -76,10 +78,10 @@ const MainCanvas = () => {
   }, [focus, selectedElementId, selectElement]);
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: '#020617' }}>
-      <Canvas onCreated={state => { viewport.current = state; }} gl={{ localClippingEnabled: true }} shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
+      <Canvas onCreated={state => { viewport.current = state; }} gl={{ localClippingEnabled: true }} {...graphics(light)} camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
         <Suspense fallback={null}>
           <ambientLight intensity={0.4} />
-          <pointLight position={[15, 15, 15]} intensity={1} castShadow />
+          <pointLight position={[15, 15, 15]} intensity={1} castShadow={!light} />
           <Environment preset="city" />
           
           <OrbitControls ref={orbit} makeDefault />
@@ -103,7 +105,7 @@ const MainCanvas = () => {
           </mesh>)}
           {points.length > 1 && <Line points={points} color="#facc15" lineWidth={3} depthTest={false} />}
           {selected && !mode && <box3Helper userData={{ guide: true }} args={[worldBounds(selected), 0x7dd3fc]} />}
-          <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />
+          {!light && <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />}
         </Suspense>
       </Canvas>
       <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -164,6 +166,12 @@ const MainCanvas = () => {
           <option value="wire">Khung dây</option>
           <option value="type">Màu theo loại</option>
         </select>
+        <label style={{ color: 'white', background: '#172554', padding: 5 }}>
+          <input type="checkbox" checked={light} onChange={e => {
+            setLight(e.target.checked);
+            saveLight(e.target.checked);
+          }} /> Đồ họa nhẹ
+        </label>
         <Exports elements={elements} projectId={projectId} />
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'

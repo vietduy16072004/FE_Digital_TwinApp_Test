@@ -29,7 +29,36 @@ export function snapshot(projectId, elements) {
     version: 1, projectId,
     elements: elements.map(item => ({
       id: item.id, name: item.name ?? '', type: item.type,
-      ...meshTransform(item),
+      position: meshTransform(item).position.map(Number), rotation: meshTransform(item).rotation.map(Number),
     })),
   };
+}
+
+export function compare(previous, current) {
+  function index(scene) {
+    if (scene.version !== 1 || !Array.isArray(scene.elements) ||
+        !current.projectId || scene.projectId !== current.projectId) throw Error('Invalid scene');
+    const items = new Map();
+    for (const item of scene.elements) {
+      const id = String(item.id);
+      if (!(Number.isSafeInteger(item.id) || (typeof item.id === 'string' && id.trim())) ||
+          items.has(id) || ![item.position, item.rotation].every(v =>
+            Array.isArray(v) && v.length === 3 && v.every(Number.isFinite))) throw Error('Invalid component');
+      items.set(id, item);
+    }
+    return items;
+  }
+  const before = index(previous);
+  const after = index(current);
+  const changes = { added: [], removed: [], moved: [], rotated: [] };
+  for (const [id, item] of after) {
+    const old = before.get(id);
+    if (!old) changes.added.push(id);
+    else {
+      if (item.position.some((v, i) => v !== old.position[i])) changes.moved.push(id);
+      if (item.rotation.some((v, i) => v !== old.rotation[i])) changes.rotated.push(id);
+    }
+  }
+  for (const id of before.keys()) if (!after.has(id)) changes.removed.push(id);
+  return changes;
 }

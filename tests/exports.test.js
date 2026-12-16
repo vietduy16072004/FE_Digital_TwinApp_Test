@@ -1,4 +1,4 @@
-import { csv, snapshot } from '../src/components/canvas/exportData.js';
+import { compare, csv, snapshot } from '../src/components/canvas/exportData.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -15,4 +15,14 @@ test('snapshot includes only project identity and component fields', () => {
   assert.deepEqual(result, { version: 1, projectId: 3, elements: [
     { id: 1, name: '', type: 'BOX', position: [0,8,0], rotation: [0,0,0] },
   ] });
+});
+
+test('local comparison rejects foreign, duplicate and malformed input', () => {
+  const a = snapshot('demo', [{ id: 1 }, { id: 2 }]);
+  const b = snapshot('demo', [{ id: 1, posZ: 3, rotX: 1 }, { id: 3 }]);
+  assert.deepEqual(compare(a, b), { added: ['3'], removed: ['2'], moved: ['1'], rotated: ['1'] });
+  assert.throws(() => compare({ ...a, projectId: 'other' }, b));
+  assert.throws(() => compare({ ...a, elements: [a.elements[0], a.elements[0]] }, b));
+  a.elements[0].position = [0];
+  assert.throws(() => compare(a, b));
 });

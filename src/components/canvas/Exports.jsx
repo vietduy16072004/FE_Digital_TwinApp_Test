@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { csv, download, snapshot } from './exportData.js';
+import { compare, csv, download, snapshot } from './exportData.js';
 
 export default function Exports({ elements, projectId }) {
   const [status, setStatus] = useState('');
@@ -19,6 +19,17 @@ export default function Exports({ elements, projectId }) {
     <button disabled={!elements.length || status === 'Đang xuất…'} onClick={exportModel}>GLB</button>
     <button disabled={!projectId || !elements.length} onClick={() => download('scene-' + projectId + '.json',
       new Blob([JSON.stringify(snapshot(projectId, elements), null, 2)], { type: 'application/json' }))}>JSON</button>
-    <span role="status">{status}</span>
+    <label>So sánh JSON <input type="file" accept=".json" onChange={async e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      e.target.value = '';
+      try {
+        if (file.size > 10000000) throw Error();
+        const diff = compare(JSON.parse(await file.text()), snapshot(projectId, elements));
+        setStatus(['Thêm', 'Thiếu', 'Di chuyển', 'Xoay'].map((label, i) =>
+          label + ': ' + (Object.values(diff)[i].join(', ') || '—')).join(' · '));
+      } catch { setStatus('Tệp không hợp lệ, quá 10 MB hoặc khác dự án.'); }
+    }} /></label>
+    <span style={{ display: 'block', maxWidth: 280, maxHeight: 130, overflow: 'auto' }} role="status">{status}</span>
   </details>;
 }

@@ -1,10 +1,16 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import apiClient from '../api/clients';
+import apiClient from '../api/clients.js';
 
 /**
  * useAuthStore - Quản lý trạng thái người dùng, Token và các tác vụ Auth
  */
+const sessionFields = ({ user, accessToken, isAuthenticated }) => ({
+  user, accessToken, isAuthenticated,
+});
+
+let profileRequest = 0;
+
 const useAuthStore = create(
   persist(
     (set, get) => ({
@@ -53,11 +59,14 @@ const useAuthStore = create(
       fetchProfile: async () => {
         const { user } = get();
         if (!user) return;
+        const request = ++profileRequest;
         set({ loading: true });
         try {
           const response = await apiClient.get(`/auth/profile/${user.id}`);
-          set({ user: { ...user, ...response.data }, loading: false });
+          if (request !== profileRequest || get().user !== user) return;
+          set({ user: { ...user, ...response.data, id: user.id }, loading: false });
         } catch (err) {
+          if (request !== profileRequest || get().user !== user) return;
           console.error("Lỗi lấy Profile:", err);
           set({ loading: false });
         }
@@ -92,12 +101,18 @@ const useAuthStore = create(
 
       // Hàm Đăng xuất
       logout: () => {
-        set({ user: null, accessToken: null, isAuthenticated: false });
+        ++profileRequest;
+        set({ user: null, accessToken: null, isAuthenticated: false, loading: false, error: null });
         localStorage.removeItem('auth-storage');
       }
     }),
     {
       name: 'auth-storage',
+      partialize: sessionFields,
+      // Older versions also stored transient loading and error flags.
+      merge: (saved, current) => saved?.isAuthenticated && saved.user?.id != null && saved.accessToken
+        ? { ...current, ...sessionFields(saved) }
+        : current,
     }
   )
 );

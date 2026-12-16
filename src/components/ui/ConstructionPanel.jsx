@@ -1,3 +1,4 @@
+import { grounded } from '../elements/bounds.js';
 import Align from './Align.jsx';
 import SceneBrowser from './SceneBrowser.jsx';
 import TransformForm from './TransformForm.jsx';
@@ -91,6 +92,11 @@ const ConstructionPanel = () => {
                 </select>
               </label>
             </div>
+            <button disabled={selectedElement.locked || selectedElement.savingTransform}
+              onClick={() => {
+                const next = grounded(selectedElement);
+                useConstructionStore.getState().updateTransform(selectedElement.id, next.position, next.rotation);
+              }}>Đặt lên sàn</button>
             <TransformForm element={selectedElement} />
 
             {/* QUẢN LÝ ELEMENT DETAIL (Microservice Element Detail) */}

@@ -3,7 +3,7 @@ import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { worldBounds } from '../elements/bounds.js';
+import { worldBounds, overlaps } from '../elements/bounds.js';
 import { measurement, useMeasure } from '../../store/measurement.js';
 import { Line, OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
 import useConstructionStore from '../../store/useConstructionStore.js';
@@ -26,12 +26,14 @@ const MainCanvas = () => {
   useEffect(() => { start(''); }, [scene, start]);
   const result = measurement(points, mode);
   const selected = elements.find(item => item.id === selectedElementId);
+  const [checking, setChecking] = useState(false);
+  const clashes = checking ? overlaps(elements.filter(el => !hidden.has(el.id))) : [];
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
     if (!orbit.current || !group.current) return;
     const meshes = group.current.children.filter(child =>
-      child.isMesh && child.visible && (id == null || child.userData.elementId === id));
+      child.isMesh && child.visible && (id == null || (Array.isArray(id) ? id.includes(child.userData.elementId) : child.userData.elementId === id)));
     frameObjects(orbit.current, meshes);
   }, []);
   useEffect(() => {
@@ -104,6 +106,13 @@ const MainCanvas = () => {
         <button aria-pressed={mode === 'angle'} onClick={() => start(mode === 'angle' ? '' : 'angle')}>
           {mode === 'angle' ? 'Dừng đo góc' : 'Đo góc'}
         </button>
+        <details onToggle={event => setChecking(event.currentTarget.open)}
+          style={{ padding: 6, background: '#172554', color: 'white', maxHeight: 170, overflow: 'auto' }}>
+          <summary>Kiểm tra chồng lấn</summary>
+          <div>Ước tính theo hộp bao · {clashes.length} cặp</div>
+          {clashes.map(pair => <button style={{ display: 'block' }} key={JSON.stringify(pair)}
+            onClick={() => focus(pair)}>{pair.join(' ↔ ')}</button>)}
+        </details>
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'
             ? result != null ? result.toFixed(2) + '°' : points.length === 3 ? 'Điểm trùng, hãy đo lại' : 'Chọn ba điểm, đỉnh ở giữa'

@@ -24,3 +24,19 @@ export function grounded(element) {
 export function dimensions(item) {
   return worldBounds(item).getSize(new Vector3()).toArray();
 }
+
+export function overlaps(items) {
+  const boxes = items.map(item => ({ item, box: worldBounds(item) }))
+    .sort((a, b) => a.box.min.x - b.box.min.x);
+  const pairs = [];
+  for (let i = 0; i < boxes.length; i++) {
+    const a = boxes[i];
+    for (let j = i + 1; j < boxes.length; j++) {
+      const b = boxes[j];
+      if (b.box.min.x >= a.box.max.x) break;
+      const size = a.box.clone().intersect(b.box).getSize(new Vector3());
+      if (Math.min(...size.toArray()) > 1e-7) pairs.push([a.item.id, b.item.id]);
+    }
+  }
+  return pairs;
+}

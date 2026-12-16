@@ -10,6 +10,7 @@ import useAuthStore from './store/useAuthStore.js';
 import useProjectStore from './store/useProjectStore.js';
 import useConstructionStore from './store/useConstructionStore.js';
 import { LogOut, User as UserIcon, Briefcase, LayoutGrid, Box } from 'lucide-react';
+import { rememberWorkspace, restoreWorkspace } from './store/workspace.js';
 import './App.css';
 
 /**
@@ -17,57 +18,44 @@ import './App.css';
  * Đã sửa lỗi giao diện Canvas nhỏ, lỗi vòng lặp render và phân tách luồng nghiệp vụ.
  */
 function App() {
-  const { isAuthenticated, logout, user } = useAuthStore();
-  const { currentProject, selectProject } = useProjectStore();
+  const { isAuthenticated, user } = useAuthStore();
+  return isAuthenticated
+    ? <Workspace key={user?.id} userId={user?.id} />
+    : <AuthPage />;
+}
+
+function Workspace({ userId }) {
+  const { logout } = useAuthStore();
+  const { selectProject } = useProjectStore();
   const { fetchElements } = useConstructionStore();
-  
-  // 1. Quản lý Chế độ hiển thị (View) & Ghi nhớ trạng thái (Persistence)
-  const [currentView, setCurrentView] = useState(() => {
-    return localStorage.getItem('wisdom_dt_view') || 'projects';
-  });
+  const [initial] = useState(() => restoreWorkspace(userId));
+  const [currentView, setCurrentView] = useState(initial.view);
+  const [project, setProject] = useState(initial.project);
 
-  // Ghi nhớ dự án đang được chọn để quản lý nhân sự hoặc thiết kế
-  const [selectedProjectForMember, setSelectedProjectForMember] = useState(() => {
-    const saved = localStorage.getItem('wisdom_dt_member_proj');
-    return saved ? JSON.parse(saved) : null;
-  });
-
-  // Hiệu ứng lưu trạng thái vào localStorage để khi F5 không bị mất trang
   useEffect(() => {
-    localStorage.setItem('wisdom_dt_view', currentView);
-    if (selectedProjectForMember) {
-      localStorage.setItem('wisdom_dt_member_proj', JSON.stringify(selectedProjectForMember));
-    }
-  }, [currentView, selectedProjectForMember]);
+    rememberWorkspace(userId, currentView, project);
+  }, [userId, currentView, project]);
 
-  // 2. Logic đồng bộ dữ liệu: Tự động tải Element từ Backend khi vào Editor
-  // SỬA LỖI: Chỉ gọi fetch khi Project ID thay đổi hoặc view chuyển sang editor để tránh vòng lặp vô hạn
   useEffect(() => {
-    if (currentView === 'editor' && currentProject?.id) {
-      fetchElements(currentProject.id);
+    if (currentView === 'editor' && project?.id) {
+      selectProject(project);
+      fetchElements(project.id);
     }
-  }, [currentView, currentProject?.id]); 
+  }, [currentView, project, selectProject, fetchElements]);
 
-  // Nếu chưa đăng nhập, hiển thị trang Auth (Login/Register)
-  if (!isAuthenticated) {
-    return <AuthPage />;
-  }
+  const handleLogout = () => {
+    rememberWorkspace(null);
+    selectProject(null);
+    logout();
+  };
 
-  /**
-   * ĐIỀU HƯỚNG: Chuyển đến trình thiết kế 3D (Editor)
-   */
-  const handleGoToEditor = (project) => {
-    console.log("Mở trình thiết kế cho dự án:", project.name);
-    selectProject(project);
+  const handleGoToEditor = (selected) => {
+    setProject(selected);
     setCurrentView('editor');
   };
 
-  /**
-   * ĐIỀU HƯỚNG: Chuyển đến trang quản lý nhân sự (Members)
-   */
-  const handleGoToMembers = (project) => {
-    console.log("Mở quản lý nhân sự cho dự án:", project.name);
-    setSelectedProjectForMember(project);
+  const handleGoToMembers = (selected) => {
+    setProject(selected);
     setCurrentView('members');
   };
 
@@ -120,7 +108,7 @@ function App() {
           }}>
             {currentView === 'members' ? 'Quản lý nhân sự: ' : 'Thiết kế 3D: '}
             <span style={{ color: '#fff', fontWeight: '700' }}>
-                {currentView === 'editor' ? currentProject?.name : selectedProjectForMember?.name}
+                {project?.name}
             </span>
           </div>
         )}
@@ -164,7 +152,7 @@ function App() {
           <div style={{ width: '1px', height: '20px', background: 'rgba(255,255,255,0.1)', margin: '0 4px' }} />
 
           <button 
-            onClick={logout} 
+            onClick={handleLogout}
             style={{ 
               background: 'transparent', border: 'none', color: '#f87171', 
               cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '8px',
@@ -200,7 +188,7 @@ function App() {
         {currentView === 'members' && (
           <div style={{ width: '100%', height: '100%', overflowY: 'auto' }}>
             <ProjectMemberPage 
-              project={selectedProjectForMember} 
+              project={project}
               onBack={() => setCurrentView('projects')} 
               onEnterEditor={handleGoToEditor}
             />

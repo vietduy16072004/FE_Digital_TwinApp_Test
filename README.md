@@ -116,6 +116,8 @@ When a transform is pending or failed, leaving for the dashboard, profile or sig
 
 The construction panel lists pending and failed transform saves. Retry sends at most ten eligible updates sequentially per click, skips locked or busy components, and shows the last result for each attempted ID. It stops on scene change and never repeats creation requests.
 
+Light graphics reduces the viewport pixel ratio to 0.75 and disables cast and contact shadows. Turn it off to restore the default 1–2 pixel ratio and shadows. This preference is saved locally when browser storage is available.
+
 ## Development
 
 | Command | Purpose |

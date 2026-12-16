@@ -62,6 +62,11 @@ const ConstructionPanel = () => {
               <button title="Xoay" aria-label="Xoay" aria-pressed={transformMode === 'rotate'} onClick={() => setTransformMode('rotate')} style={{ flex: 1, padding: '12px', borderRadius: '10px', background: transformMode === 'rotate' ? '#3b82f6' : '#1e293b', color: '#fff', border: 'none', cursor: 'pointer' }}><RotateCcw size={18} /></button>
             </div>
 
+            <button type="button" style={{ marginBottom: 12 }} aria-pressed={!!selectedElement.locked}
+              disabled={selectedElement.savingTransform}
+              onClick={() => useConstructionStore.getState().toggleLock(selectedElement.id)}>
+              {selectedElement.locked ? 'Mở khóa vị trí' : 'Khóa vị trí'}
+            </button>
             <TransformForm element={selectedElement} />
 
             {/* QUẢN LÝ ELEMENT DETAIL (Microservice Element Detail) */}

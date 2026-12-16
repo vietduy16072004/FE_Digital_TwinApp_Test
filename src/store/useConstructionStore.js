@@ -7,6 +7,10 @@ import apiClient from '../api/clients.js';
  */
 const useConstructionStore = create((set, get) => ({
   sceneId: 0,
+  toggleLock: id => set(state => ({
+    elements: state.elements.map(item => item.id === id && !item.savingTransform
+      ? { ...item, locked: !item.locked } : item),
+  })),
   hidden: [],
   showAll: () => set({ hidden: [] }),
   hideSelected: () => {
@@ -69,7 +73,7 @@ const useConstructionStore = create((set, get) => ({
   updateTransform: async (elementId, pos, rot) => {
     const { sceneId, elements } = get();
     const target = elements.find(el => el.id === elementId);
-    if (!target || target.savingTransform || pos.length !== 3 || rot.length !== 3 ||
+    if (!target || target.locked || target.savingTransform || pos.length !== 3 || rot.length !== 3 ||
         ![...pos, ...rot].every(Number.isFinite)) return false;
 
     const patch = changes => {

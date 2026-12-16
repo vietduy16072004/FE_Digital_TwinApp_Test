@@ -110,6 +110,8 @@ Compare an earlier JSON snapshot (up to 10 MB) in the export panel to see added,
 
 The viewport surface menu switches between solid, wireframe and colors by component type. Selected components remain blue. These display settings do not change the model or GLB export.
 
+Use the up and down controls to reorder saved viewpoints. Start a presentation and navigate with Left and Right or the on-screen arrows. Escape returns the camera to its starting position and target.
+
 ## Development
 
 | Command | Purpose |

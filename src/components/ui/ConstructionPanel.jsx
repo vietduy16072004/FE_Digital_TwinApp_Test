@@ -16,6 +16,8 @@ const ConstructionPanel = () => {
   const { loading, sceneError, fetchElements, elements, selectedElementId, transformMode, setTransformMode, addElement } = useConstructionStore();
 
   const { translationSnap, rotationSnap, setSnap } = useConstructionStore();
+  const { replay, past, future, replaying, historyError } = useConstructionStore();
+  const busy = replaying || elements.some(el => el.savingTransform || el.transformError);
   const selectedElement = elements.find(el => el.id === selectedElementId);
 
   return (
@@ -42,6 +44,11 @@ const ConstructionPanel = () => {
         </div>
       </div>
 
+      <div style={{ padding: '8px 20px', color: '#fda4af' }}>
+        <button disabled={busy || !past.length} onClick={() => replay(true)}>Hoàn tác</button>
+        <button disabled={busy || !future.length} onClick={() => replay(false)}>Làm lại</button>
+        {historyError && <p role="alert">Không thể áp dụng. Kiểm tra khóa và kết nối.</p>}
+      </div>
       <SceneBrowser />
       {/* 2. KHU VỰC THUỘC TÍNH CHI TIẾT */}
       <div style={{ flex: 1, padding: '24px' }}>

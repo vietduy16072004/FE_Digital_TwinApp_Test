@@ -1,3 +1,4 @@
+import { meshTransform } from '../components/elements/meshTransform.js';
 import { create } from 'zustand';
 import apiClient from '../api/clients.js';
 
@@ -7,6 +8,21 @@ import apiClient from '../api/clients.js';
  */
 const useConstructionStore = create((set, get) => ({
   sceneId: 0,
+  past: [], future: [], replaying: false, historyError: false,
+  replay: async (undo) => {
+    const { sceneId, past, future, updateTransform, elements, replaying } = get();
+    const stack = undo ? past : future;
+    const entry = stack.at(-1);
+    if (!entry || replaying || elements.some(e => e.savingTransform || e.transformError)) return;
+    const state = undo ? entry.before : entry.after;
+    set({ replaying: true });
+    const ok = await updateTransform(entry.id, state.position, state.rotation, true);
+    if (get().sceneId !== sceneId) return;
+    set({ replaying: false, historyError: !ok });
+    if (!ok) return;
+    set(undo ? { past: past.slice(0, -1), future: [...future, entry] }
+      : { past: [...past, entry], future: future.slice(0, -1) });
+  },
   toggleLock: id => set(state => ({
     elements: state.elements.map(item => item.id === id && !item.savingTransform
       ? { ...item, locked: !item.locked } : item),
@@ -44,7 +60,7 @@ const useConstructionStore = create((set, get) => ({
     if (!projectId) return;
     const sceneId = get().sceneId + 1;
     set({
-      sceneId, hidden: [], loading: true, sceneError: null, elements: [],
+      sceneId, past: [], future: [], replaying: false, historyError: false, hidden: [], loading: true, sceneError: null, elements: [],
       selectedElementId: null, currentDetails: [], detailRequest: get().detailRequest + 1,
     });
     try {
@@ -78,12 +94,15 @@ const useConstructionStore = create((set, get) => ({
     }
   },
 
-  updateTransform: async (elementId, pos, rot) => {
+  updateTransform: async (elementId, pos, rot, replay = false) => {
+    if (get().replaying && !replay) return false;
     const { sceneId, elements } = get();
     const target = elements.find(el => el.id === elementId);
     if (!target || target.locked || target.savingTransform || pos.length !== 3 || rot.length !== 3 ||
         ![...pos, ...rot].every(Number.isFinite)) return false;
 
+    const before = target.lastSaved ?? meshTransform(target);
+    const after = { position: [...pos], rotation: [...rot] };
     const patch = changes => {
       if (get().sceneId !== sceneId) return;
       set(state => ({
@@ -102,10 +121,18 @@ const useConstructionStore = create((set, get) => ({
         posX: pos[0], posY: pos[1], posZ: pos[2],
         rotX: rot[0], rotY: rot[1], rotZ: rot[2]
       });
-      patch({ savingTransform: false });
+      if (get().sceneId !== sceneId) return false;
+      patch({ savingTransform: false, lastSaved: after });
+      if (!replay && JSON.stringify(before) !== JSON.stringify(after)) {
+        set(state => ({
+          past: [...state.past.slice(-49), { id: elementId, before, after }],
+          future: [], historyError: false,
+        }));
+      }
       return true;
     } catch {
-      patch({ savingTransform: false, transformError: true });
+      patch(replay ? { savingTransform: false, transform: target.transform }
+        : { savingTransform: false, transformError: true, lastSaved: before });
       return false;
     }
   },

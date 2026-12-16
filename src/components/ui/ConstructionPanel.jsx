@@ -1,3 +1,4 @@
+import Align from './Align.jsx';
 import SceneBrowser from './SceneBrowser.jsx';
 import TransformForm from './TransformForm.jsx';
 import React from 'react';
@@ -50,6 +51,7 @@ const ConstructionPanel = () => {
         {historyError && <p role="alert">Không thể áp dụng. Kiểm tra khóa và kết nối.</p>}
       </div>
       <SceneBrowser />
+      <Align key={useConstructionStore(state => state.sceneId)} />
       {/* 2. KHU VỰC THUỘC TÍNH CHI TIẾT */}
       <div style={{ flex: 1, padding: '24px' }}>
         <h3 style={{ color: '#64748b', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '20px' }}>Thuộc tính chi tiết</h3>

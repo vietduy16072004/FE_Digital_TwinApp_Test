@@ -82,6 +82,8 @@ Undo and redo cover the last 50 saved transforms in the current scene. Each drag
 
 Use Relative offset to add a signed distance to each axis. Check the resulting XYZ coordinates before applying. The move preserves rotation and counts as one undo step.
 
+Select multiple unlocked components to align centers with the last unlocked selection on one axis. With three or more, distribute between the two extremes. Review target coordinates before applying. Each component saves independently and failed IDs are listed. Undo works one saved component at a time.
+
 ## Development
 
 | Command | Purpose |

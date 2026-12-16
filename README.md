@@ -98,6 +98,8 @@ Open Section, select a world axis and move the slider or enter an exact coordina
 
 Name a camera view to store its position and target in this browser, scoped to your account and project. Reuse a name to replace a bookmark, select one to restore it or remove it with the adjacent control.
 
+Open PNG to capture the current viewport. Clean capture hides the grid, selection bounds and transform controls for the image. The original view is restored immediately, including after a failed capture.
+
 ## Development
 
 | Command | Purpose |

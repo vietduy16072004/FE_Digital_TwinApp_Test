@@ -3,6 +3,7 @@ import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { capture } from './capture.js';
 import Bookmarks from './Bookmarks.jsx';
 import useAuthStore from '../../store/useAuthStore.js';
 import useProjectStore from '../../store/useProjectStore.js';
@@ -37,6 +38,20 @@ const MainCanvas = () => {
   const plane = sectionPlane(axis, cut);
   const userId = useAuthStore(state => state.user?.id);
   const projectId = useProjectStore(state => state.currentProject?.id);
+  const viewport = useRef(null);
+  const [clean, setClean] = useState(true);
+  const [captureError, setCaptureError] = useState(false);
+  const snapshot = () => {
+    try {
+      const link = document.createElement('a');
+      link.href = capture(viewport.current, clean);
+      link.download = 'viewport.png';
+      link.click();
+      setCaptureError(false);
+    } catch {
+      setCaptureError(true);
+    }
+  };
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -59,7 +74,7 @@ const MainCanvas = () => {
   }, [focus, selectedElementId, selectElement]);
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: '#020617' }}>
-      <Canvas gl={{ localClippingEnabled: true }} shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
+      <Canvas onCreated={state => { viewport.current = state; }} gl={{ localClippingEnabled: true }} shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
         <Suspense fallback={null}>
           <ambientLight intensity={0.4} />
           <pointLight position={[15, 15, 15]} intensity={1} castShadow />
@@ -68,7 +83,7 @@ const MainCanvas = () => {
           <OrbitControls ref={orbit} makeDefault />
 
           {/* Grid và Mặt phẳng cơ sở */}
-          {grid.visible && <Grid infiniteGrid fadeDistance={50} cellColor="#1e293b" sectionColor="#334155" sectionSize={grid.section * grid.cell} cellSize={grid.cell} />}
+          {grid.visible && <Grid userData={{ guide: true }} infiniteGrid fadeDistance={50} cellColor="#1e293b" sectionColor="#334155" sectionSize={grid.section * grid.cell} cellSize={grid.cell} />}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
             <planeGeometry args={[100, 100]} />
             <meshStandardMaterial color="#0f172a" transparent opacity={0.4} />
@@ -85,7 +100,7 @@ const MainCanvas = () => {
             <meshBasicMaterial color="#facc15" depthTest={false} />
           </mesh>)}
           {points.length > 1 && <Line points={points} color="#facc15" lineWidth={3} depthTest={false} />}
-          {selected && !mode && <box3Helper args={[worldBounds(selected), 0x7dd3fc]} />}
+          {selected && !mode && <box3Helper userData={{ guide: true }} args={[worldBounds(selected), 0x7dd3fc]} />}
           <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />
         </Suspense>
       </Canvas>
@@ -136,6 +151,12 @@ const MainCanvas = () => {
           </>}
         </details>
         {projectId && <Bookmarks key={projectId} storageKey={JSON.stringify(['views', userId, projectId])} orbit={orbit} />}
+        <details style={{ background: '#172554', color: 'white', padding: 6 }}>
+          <summary>PNG</summary>
+          <label><input type="checkbox" checked={clean} onChange={e => setClean(e.target.checked)} /> Ẩn lưới và tay nắm</label>
+          <button onClick={snapshot}>Tải ảnh PNG</button>
+          {captureError && <p role="alert">Không chụp được ảnh.</p>}
+        </details>
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'
             ? result != null ? result.toFixed(2) + '°' : points.length === 3 ? 'Điểm trùng, hãy đo lại' : 'Chọn ba điểm, đỉnh ở giữa'

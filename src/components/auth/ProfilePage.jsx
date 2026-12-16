@@ -14,7 +14,7 @@ const ProfilePage = ({ onBack }) => {
 
   useEffect(() => {
     fetchProfile();
-  }, []);
+  }, [fetchProfile]);
 
   const handleOpenModal = () => {
     setIsModalOpen(true);
@@ -118,6 +118,12 @@ const ProfilePage = ({ onBack }) => {
       <div style={{ width: '100%', maxWidth: '480px' }}>
         
 
+        <button type="button" onClick={onBack} style={{
+          display: 'flex', alignItems: 'center', gap: 8, color: '#bfdbfe',
+          background: 'transparent', border: 0, marginBottom: 16, cursor: 'pointer'
+        }}>
+          <ArrowLeft size={18} /> Quay lại dự án
+        </button>
         <div style={cardStyle}>
           <div style={{ width: '80px', height: '80px', background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)', borderRadius: '24px', margin: '0 auto 28px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 10px 20px rgba(37, 99, 235, 0.3)', transform: 'rotate(-2deg)' }}>
             <User size={40} color="white" />

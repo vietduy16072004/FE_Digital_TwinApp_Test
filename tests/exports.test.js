@@ -1,4 +1,4 @@
-import { csv } from '../src/components/canvas/exportData.js';
+import { csv, snapshot } from '../src/components/canvas/exportData.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -8,4 +8,11 @@ test('CSV escapes formulas and quotes while retaining negative coordinates and d
   assert.match(result, /"BOX",-5,0,0,0,180,0,unsaved$/);
   assert.ok(result.includes("'=A1,"));
   assert.ok(result.includes('""B""'));
+});
+
+test('snapshot includes only project identity and component fields', () => {
+  const result = snapshot(3, [{ id: 1, type: 'BOX', posY: 8, accessToken: 'x', members: ['a'] }]);
+  assert.deepEqual(result, { version: 1, projectId: 3, elements: [
+    { id: 1, name: '', type: 'BOX', position: [0,8,0], rotation: [0,0,0] },
+  ] });
 });

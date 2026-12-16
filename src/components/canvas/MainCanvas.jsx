@@ -1,4 +1,5 @@
-import React, { Suspense } from 'react';
+import { frameObjects } from './view.js';
+import React, { Suspense, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
 import useConstructionStore from '../../store/useConstructionStore.js';
@@ -9,6 +10,14 @@ import GenericElement from '../elements/GenericElement.jsx';
  */
 const MainCanvas = () => {
   const { elements, selectedElementId, selectElement } = useConstructionStore();
+  const orbit = useRef(null);
+  const group = useRef(null);
+  const focus = id => {
+    if (!orbit.current || !group.current) return;
+    const meshes = group.current.children.filter(child =>
+      child.isMesh && child.visible && (id == null || child.userData.elementId === id));
+    frameObjects(orbit.current, meshes);
+  };
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: '#020617' }}>
       <Canvas shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>
@@ -17,7 +26,7 @@ const MainCanvas = () => {
           <pointLight position={[15, 15, 15]} intensity={1} castShadow />
           <Environment preset="city" />
           
-          <OrbitControls makeDefault />
+          <OrbitControls ref={orbit} makeDefault />
 
           {/* Grid và Mặt phẳng cơ sở */}
           <Grid infiniteGrid fadeDistance={50} cellColor="#1e293b" sectionColor="#334155" sectionSize={5} cellSize={1} />
@@ -26,13 +35,19 @@ const MainCanvas = () => {
             <meshStandardMaterial color="#0f172a" transparent opacity={0.4} />
           </mesh>
 
-          {elements.map(el => (
-            <GenericElement key={el.id} element={el} isSelected={selectedElementId === el.id} />
-          ))}
+          <group ref={group}>
+            {elements.map(el => (
+              <GenericElement key={el.id} element={el} isSelected={selectedElementId === el.id} />
+            ))}
+          </group>
 
           <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />
         </Suspense>
       </Canvas>
+      <div style={{ position: 'absolute', left: 12, top: 12, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+        <button disabled={selectedElementId == null} onClick={() => focus(selectedElementId)}>Lấy nét</button>
+        <button disabled={!elements.length} onClick={() => focus(null)}>Toàn cảnh</button>
+      </div>
     </div>
   );
 };

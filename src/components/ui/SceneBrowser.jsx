@@ -9,6 +9,7 @@ export default function SceneBrowser() {
 
 function BrowserList({ items, selected, select }) {
   const { hidden, showAll, hideSelected, isolateSelected } = useConstructionStore();
+  const { selection, toggleSelection } = useConstructionStore();
   const [query, setQuery] = useState('');
   const matches = visibleElements(items, query);
   return (
@@ -19,14 +20,15 @@ function BrowserList({ items, selected, select }) {
         <button disabled={selected == null} onClick={isolateSelected}>Cô lập</button>
         <button disabled={!hidden.length} onClick={showAll}>Hiện tất cả</button>
       </div>
+      <div role="status">Đã chọn {selection.length} · Ctrl / ⌘</div>
       <input type="search" aria-label="Tìm vật thể" placeholder="Tên, mã hoặc loại" value={query}
         style={{ margin: '8px 0', padding: 8, boxSizing: 'border-box', width: '100%', borderRadius: 6 }}
         onChange={event => setQuery(event.target.value)} />
       <div style={{ maxHeight: 135, overflowY: 'auto' }}>
-        {matches.map(item => <button key={item.id} type="button" aria-pressed={selected === item.id}
-          onClick={() => select(item.id)}
+        {matches.map(item => <button key={item.id} type="button" aria-pressed={selection.includes(item.id)}
+          onClick={e => e.ctrlKey || e.metaKey ? toggleSelection(item.id) : select(item.id)}
           style={{ width: '100%', textAlign: 'left', border: 0, padding: 8, marginBottom: 3,
-            background: selected === item.id ? '#1d4ed8' : '#1e293b', color: 'white', overflowWrap: 'anywhere' }}>
+            background: selection.includes(item.id) ? '#1d4ed8' : '#1e293b', color: 'white', overflowWrap: 'anywhere' }}>
           {hidden.includes(item.id) && '(Ẩn) '}{item.name || item.type} · {item.id}
         </button>)}
         {!matches.length && <span role="status">{items.length ? 'Không tìm thấy vật thể.' : 'Chưa có vật thể.'}</span>}

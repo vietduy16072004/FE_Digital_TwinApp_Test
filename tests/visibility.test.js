@@ -23,3 +23,15 @@ test('locked components reject numerical and pointer edits before sending reques
   toggleLock(1);
   assert.equal(store.getState().elements[0].locked, false);
 });
+
+test('modifier selection keeps a primary component and clears on deselection', () => {
+  const { toggleSelection, selectElement } = store.getState();
+  store.setState({ elements: [{ id: 1 }, { id: 2 }], selection: [], fetchElementDetails: async () => {} });
+  toggleSelection(1);
+  toggleSelection(2);
+  assert.deepEqual(store.getState().selection, [1, 2]);
+  toggleSelection(2);
+  assert.equal(store.getState().selectedElementId, 1);
+  selectElement(null);
+  assert.deepEqual(store.getState().selection, []);
+});

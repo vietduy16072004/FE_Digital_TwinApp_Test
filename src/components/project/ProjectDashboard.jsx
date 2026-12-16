@@ -1,3 +1,5 @@
+import { pinnedFirst, readPins, savePins } from '../../store/pins.js';
+import useAuthStore from '../../store/useAuthStore.js';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Folder, Users, ExternalLink, Calendar, 
@@ -16,7 +18,15 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState('default');
-  const matches = visibleProjects(projects, query, order);
+  const account = useAuthStore(state => state.user.id);
+  const [pins, setPins] = useState(() => readPins(account));
+  const [temporary, setTemporary] = useState(false);
+  const togglePin = id => {
+    const next = pins.includes(id) ? pins.filter(item => item !== id) : [...pins, id];
+    setPins(next);
+    setTemporary(!savePins(account, next));
+  };
+  const matches = pinnedFirst(visibleProjects(projects, query, order), pins);
   const [createError, setCreateError] = useState('');
   const [newProjectData, setNewProjectData] = useState({ name: '', description: '' });
 
@@ -80,6 +90,7 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
             ? `Hiển thị ${matches.length} / ${projects.length} dự án đã tải`
             : query ? 'Không tìm thấy trong các dự án đã tải.' : !error && 'Chưa có dự án.'}
         </p>
+        {temporary && <p role="status">Trình duyệt không thể lưu ghim sau khi đóng trang.</p>}
         {error && (
           <p role="alert" style={{ color: '#fda4af' }}>
             {error}{' '}
@@ -94,6 +105,10 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
               className="card-hover"
               style={{ background: 'rgba(30, 41, 59, 0.45)', borderRadius: '32px', padding: 'clamp(16px, 4vw, 36px)', overflowWrap: 'anywhere', border: '1px solid rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(16px)', position: 'relative', transition: '0.3s ease' }}
             >
+              <button type="button" aria-pressed={pins.includes(project.id)} onClick={() => togglePin(project.id)}
+                style={{ background: 'none', color: '#93c5fd', border: 0, padding: '6px 0', marginBottom: 16 }}>
+                {pins.includes(project.id) ? '★ Bỏ ghim' : '☆ Ghim'}
+              </button>
                {/* Nhóm nút icon góc trên */}
                <div style={{ position: 'absolute', top: '24px', right: '24px', display: 'flex', gap: '8px' }}>
                 <button 

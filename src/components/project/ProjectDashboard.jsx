@@ -1,5 +1,7 @@
 import { pinnedFirst, readPins, savePins } from '../../store/pins.js';
 import useAuthStore from '../../store/useAuthStore.js';
+import ProjectTable from './ProjectTable.jsx';
+import { displayDate } from '../../store/projectDate.js';
 import React, { useState, useEffect } from 'react';
 import { 
   Plus, Folder, Users, ExternalLink, Calendar, 
@@ -16,6 +18,7 @@ import useProjectStore from '../../store/useProjectStore.js';
 const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
   const { projects, fetchProjects, createProject, loading, error, hasMore, loadMore, page } = useProjectStore();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [query, setQuery] = useState('');
   const [order, setOrder] = useState('default');
   const account = useAuthStore(state => state.user.id);
@@ -74,6 +77,10 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
           </button>
         </header>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <button type="button" aria-pressed={compact} onClick={() => setCompact(value => !value)}
+            style={{ padding: 10, borderRadius: 10, color: 'white', background: '#334155', border: 0 }}>
+            {compact ? 'Hiện thẻ' : 'Hiện bảng'}
+          </button>
           <input type="search" aria-label="Tìm dự án" placeholder="Tên, mô tả hoặc mã dự án"
             value={query} onChange={event => setQuery(event.target.value)}
             style={{ flex: '1 1 240px', minWidth: 0, padding: 12, borderRadius: 10, color: '#f8fafc', background: '#1e293b', border: '1px solid #475569' }} />
@@ -98,6 +105,10 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
           </p>
         )}
 
+        {compact ? (
+          <ProjectTable items={matches} pins={pins} togglePin={togglePin}
+            open={onEnterProject} members={onManageMembers} />
+        ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 360px), 1fr))', gap: '32px' }}>
           {matches.map((project) => (
             <div 
@@ -137,7 +148,7 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
               
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#475569', fontSize: '12px', fontWeight: '700' }}>
-                  <Calendar size={14} /> {new Date(project.createdAt).toLocaleDateString('vi-VN')}
+                  <Calendar size={14} /> {displayDate(project.createdAt)}
                 </div>
                 <button 
                   onClick={() => onEnterProject(project)}
@@ -149,6 +160,7 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
             </div>
           ))}
         </div>
+        )}
         {hasMore && !error && (
           <button type="button" disabled={loading} onClick={loadMore}
             style={{ display: 'block', margin: '24px auto', padding: '12px 20px', borderRadius: 10, background: '#2563eb', color: 'white', border: 0 }}>

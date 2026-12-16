@@ -102,6 +102,8 @@ Open PNG to capture the current viewport. Clean capture hides the grid, selectio
 
 Export a CSV inventory from the viewport. It includes all loaded components, including hidden ones, with model coordinates, rotation in degrees and saved, pending or unsaved status. The UTF-8 file escapes spreadsheet formula prefixes.
 
+Export GLB to open the current geometry in a glTF viewer. The file contains all loaded components with their transforms and a neutral material. Editor controls, clipping planes, floor, grid and measurement guides are excluded.
+
 ## Development
 
 | Command | Purpose |

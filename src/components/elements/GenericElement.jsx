@@ -12,6 +12,7 @@ const GenericElement = ({ element, isSelected }) => {
   const rotationSnap = useConstructionStore(state => state.rotationSnap);
   const mode = useConstructionStore(state => state.transformMode);
   const updateTransform = useConstructionStore(state => state.updateTransform);
+  const multi = useConstructionStore(state => state.selection.includes(element.id));
   const selectElement = useConstructionStore(state => state.selectElement);
 
   const getGeometry = () => {
@@ -30,14 +31,15 @@ const GenericElement = ({ element, isSelected }) => {
         {...meshTransform(element)}
         onClick={(e) => {
           e.stopPropagation();
-          selectElement(element.id);
+          if (e.ctrlKey || e.metaKey) useConstructionStore.getState().toggleSelection(element.id);
+          else selectElement(element.id);
         }}
         castShadow
         receiveShadow
       >
         {getGeometry()}
         <meshStandardMaterial
-          color={isSelected ? "#3b82f6" : "#94a3b8"}
+          color={multi || isSelected ? "#3b82f6" : "#94a3b8"}
           metalness={0.7}
           roughness={0.2}
         />

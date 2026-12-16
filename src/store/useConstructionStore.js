@@ -27,17 +27,25 @@ const useConstructionStore = create((set, get) => ({
     elements: state.elements.map(item => item.id === id && !item.savingTransform
       ? { ...item, locked: !item.locked } : item),
   })),
+  selection: [],
+  toggleSelection: id => {
+    const { selection, elements, selectElement } = get();
+    if (!elements.some(item => item.id === id)) return;
+    const next = selection.includes(id) ? selection.filter(key => key !== id) : [...selection, id];
+    selectElement(next.at(-1) ?? null);
+    set({ selection: next });
+  },
   hidden: [],
   showAll: () => set({ hidden: [] }),
   hideSelected: () => {
     const { selectedElementId, hidden, selectElement } = get();
     if (selectedElementId == null) return;
-    set({ hidden: [...hidden, selectedElementId] });
+    set({ hidden: [...hidden, ...get().selection] });
     selectElement(null);
   },
   isolateSelected: () => {
     const { elements, selectedElementId } = get();
-    if (selectedElementId != null) set({ hidden: elements.map(el => el.id).filter(id => id !== selectedElementId) });
+    if (selectedElementId != null) set({ hidden: elements.map(el => el.id).filter(id => !get().selection.includes(id) && id !== selectedElementId) });
   },
   detailRequest: 0,
   sceneError: null,
@@ -60,7 +68,7 @@ const useConstructionStore = create((set, get) => ({
     if (!projectId) return;
     const sceneId = get().sceneId + 1;
     set({
-      sceneId, past: [], future: [], replaying: false, historyError: false, hidden: [], loading: true, sceneError: null, elements: [],
+      sceneId, selection: [], past: [], future: [], replaying: false, historyError: false, hidden: [], loading: true, sceneError: null, elements: [],
       selectedElementId: null, currentDetails: [], detailRequest: get().detailRequest + 1,
     });
     try {
@@ -173,7 +181,7 @@ const useConstructionStore = create((set, get) => ({
 
   setTransformMode: (mode) => set({ transformMode: mode }),
   selectElement: (id) => {
-    set({ hidden: get().hidden.filter(key => key !== id), selectedElementId: id, currentDetails: [] });
+    set({ selection: id == null ? [] : [id], hidden: get().hidden.filter(key => key !== id), selectedElementId: id, currentDetails: [] });
     if (id) get().fetchElementDetails(id);
 
   },

@@ -68,6 +68,8 @@ Choose translation increments in model units and rotation increments in degrees 
 
 Open Grid to hide the reference grid or change the cell spacing and number of cells per major line. These browser preferences do not change model coordinates or snapping.
 
+Ctrl-click or Cmd-click a row or mesh to toggle it in the selection. The last selected component drives the properties panel. Hide and isolate apply to the selection. Press Escape to clear it.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

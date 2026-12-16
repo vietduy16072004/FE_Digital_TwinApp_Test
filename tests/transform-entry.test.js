@@ -50,3 +50,14 @@ test('overlapping saves and late failures do not corrupt a different scene', asy
   await first;
   assert.deepEqual(store.getState().elements, [element]);
 });
+
+test('snap intervals are positive model units and radians, or null for free movement', () => {
+  const { setSnap } = store.getState();
+  setSnap('translate', '0.5');
+  setSnap('rotate', '90');
+  assert.equal(store.getState().rotationSnap, Math.PI / 2);
+  const step = store.getState().translationSnap;
+  assert.equal(Math.round(-1.4 / step) * step, -1.5);
+  setSnap('translate', '0');
+  assert.equal(store.getState().translationSnap, null);
+});

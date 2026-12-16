@@ -64,6 +64,8 @@ Hide the selected component or isolate it to hide the others. Hidden components 
 
 Lock a selected component to prevent accidental dragging and numeric edits. You can still inspect its properties. Locks are local to the loaded scene and do not grant or restrict server permissions.
 
+Choose translation increments in model units and rotation increments in degrees for the drag handles. Select free movement to disable snapping. Direct numerical input stays precise.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

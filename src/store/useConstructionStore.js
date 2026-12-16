@@ -55,26 +55,34 @@ const useConstructionStore = create((set, get) => ({
   },
 
   updateTransform: async (elementId, pos, rot) => {
-    // Cập nhật local trước để UI mượt (Optimistic)
-    set(state => ({
-      elements: state.elements.map(el => 
-        el.id === elementId ? { 
-          ...el, 
-          transform: { 
-            position: { x: pos[0], y: pos[1], z: pos[2] },
-            rotation: { x: rot[0], y: rot[1], z: rot[2] }
-          } 
-        } : el
-      )
-    }));
+    const { sceneId, elements } = get();
+    const target = elements.find(el => el.id === elementId);
+    if (!target || target.savingTransform || pos.length !== 3 || rot.length !== 3 ||
+        ![...pos, ...rot].every(Number.isFinite)) return false;
 
+    const patch = changes => {
+      if (get().sceneId !== sceneId) return;
+      set(state => ({
+        elements: state.elements.map(el => el.id === elementId ? { ...el, ...changes } : el),
+      }));
+    };
+    patch({
+      savingTransform: true, transformError: false,
+      transform: {
+        position: { x: pos[0], y: pos[1], z: pos[2] },
+        rotation: { x: rot[0], y: rot[1], z: rot[2] },
+      },
+    });
     try {
       await apiClient.put(`/elements/${elementId}`, {
         posX: pos[0], posY: pos[1], posZ: pos[2],
         rotX: rot[0], rotY: rot[1], rotZ: rot[2]
       });
-    } catch (err) {
-      console.error("Lỗi sync transform:", err);
+      patch({ savingTransform: false });
+      return true;
+    } catch {
+      patch({ savingTransform: false, transformError: true });
+      return false;
     }
   },
 

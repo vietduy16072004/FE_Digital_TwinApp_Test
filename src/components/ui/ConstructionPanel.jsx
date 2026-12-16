@@ -1,3 +1,4 @@
+import TransformForm from './TransformForm.jsx';
 import React from 'react';
 import { Layers, Settings, Maximize2, RotateCcw, Box, Zap } from 'lucide-react';
 import useConstructionStore from '../../store/useConstructionStore';
@@ -55,9 +56,11 @@ const ConstructionPanel = () => {
             {/* Điều khiển Transform (Element Service) */}
             <label style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 'bold', display: 'block', marginBottom: '10px' }}>CHẾ ĐỘ THAO TÁC</label>
             <div style={{ display: 'flex', gap: '8px', marginBottom: '30px' }}>
-              <button onClick={() => setTransformMode('translate')} style={{ flex: 1, padding: '12px', borderRadius: '10px', background: transformMode === 'translate' ? '#3b82f6' : '#1e293b', color: '#fff', border: 'none', cursor: 'pointer' }}><Maximize2 size={18} /></button>
-              <button onClick={() => setTransformMode('rotate')} style={{ flex: 1, padding: '12px', borderRadius: '10px', background: transformMode === 'rotate' ? '#3b82f6' : '#1e293b', color: '#fff', border: 'none', cursor: 'pointer' }}><RotateCcw size={18} /></button>
+              <button title="Di chuyển" aria-label="Di chuyển" aria-pressed={transformMode === 'translate'} onClick={() => setTransformMode('translate')} style={{ flex: 1, padding: '12px', borderRadius: '10px', background: transformMode === 'translate' ? '#3b82f6' : '#1e293b', color: '#fff', border: 'none', cursor: 'pointer' }}><Maximize2 size={18} /></button>
+              <button title="Xoay" aria-label="Xoay" aria-pressed={transformMode === 'rotate'} onClick={() => setTransformMode('rotate')} style={{ flex: 1, padding: '12px', borderRadius: '10px', background: transformMode === 'rotate' ? '#3b82f6' : '#1e293b', color: '#fff', border: 'none', cursor: 'pointer' }}><RotateCcw size={18} /></button>
             </div>
+
+            <TransformForm element={selectedElement} />
 
             {/* QUẢN LÝ ELEMENT DETAIL (Microservice Element Detail) */}
             <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '20px' }}>

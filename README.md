@@ -78,6 +78,8 @@ Open Grid to hide the reference grid or change the cell spacing and number of ce
 
 Undo and redo cover the last 50 saved transforms in the current scene. Each drag counts once. Resolve pending or failed saves before replaying. A failed replay leaves the history cursor in place. Reloading clears history.
 
+Use Relative offset to add a signed distance to each axis. Check the resulting XYZ coordinates before applying. The move preserves rotation and counts as one undo step.
+
 ## Development
 
 | Command | Purpose |

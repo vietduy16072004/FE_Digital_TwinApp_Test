@@ -23,3 +23,10 @@ export function parseTransform(values, element) {
   });
   return { position: numbers.slice(0, 3), rotation: numbers.slice(3) };
 }
+
+export function shifted(element, offsets) {
+  const { position, rotation } = meshTransform(element);
+  const next = position.map((n, i) => Number(n) + Number(offsets[i]));
+  if (offsets.some(value => value === '') || !next.every(Number.isFinite)) return null;
+  return { position: next, rotation };
+}

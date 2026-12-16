@@ -11,3 +11,9 @@ test('point picking measures world distance and starts over on the next point', 
   pick(new Vector3());
   assert.equal(measurement(useMeasure.getState().points), null);
 });
+
+test('middle vertex angles use degrees and reject zero-length sides', () => {
+  const a = [1,2,3], b = [1,0,3], c = [3,0,3];
+  assert.equal(measurement([a,b,c], 'angle'), 90);
+  assert.equal(measurement([a,a,c], 'angle'), null);
+});

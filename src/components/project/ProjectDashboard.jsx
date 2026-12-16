@@ -4,6 +4,7 @@ import {
   Trash2, Search, AlertCircle, X, ChevronRight,
   Type, AlignLeft, Sparkles, Loader2
 } from 'lucide-react';
+import { visibleProjects } from '../../store/projectSearch.js';
 import useProjectStore from '../../store/useProjectStore.js';
 
 /**
@@ -11,8 +12,11 @@ import useProjectStore from '../../store/useProjectStore.js';
  * Tách biệt rõ ràng nút "Mở dự án" và nút "Quản lý thành viên".
  */
 const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
-  const { projects, fetchProjects, createProject, loading, error } = useProjectStore();
+  const { projects, fetchProjects, createProject, loading, error, hasMore, loadMore, page } = useProjectStore();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [order, setOrder] = useState('default');
+  const matches = visibleProjects(projects, query, order);
   const [createError, setCreateError] = useState('');
   const [newProjectData, setNewProjectData] = useState({ name: '', description: '' });
 
@@ -34,12 +38,14 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
       setCreateError('Không thể tạo dự án. Vui lòng thử lại.');
       return;
     }
+    setQuery('');
+    setOrder('default');
     setIsCreateModalOpen(false);
     setNewProjectData({ name: '', description: '' });
   };
 
   return (
-    <div style={{ padding: '80px 40px', background: '#0f172a', minHeight: '100vh', color: '#f8fafc' }}>
+    <div style={{ padding: '48px clamp(16px, 4vw, 40px)', background: '#0f172a', minHeight: '100vh', color: '#f8fafc' }}>
       <style>{`
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(40px) scale(0.95); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
@@ -48,7 +54,7 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
       `}</style>
 
       <div style={{ width: '100%', maxWidth: '1200px', margin: '0 auto' }}>
-        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '60px' }}>
+        <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '28px', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <h1 style={{ fontSize: '36px', fontWeight: '900', margin: 0, letterSpacing: '-1px' }}>Dự án mô phỏng</h1>
             <p style={{ color: '#64748b', marginTop: '6px' }}>Kiến tạo các bản sao số Digital Twin hiện đại</p>
@@ -57,19 +63,36 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
             <Plus size={20} strokeWidth={3} /> TẠO DỰ ÁN MỚI
           </button>
         </header>
+        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+          <input type="search" aria-label="Tìm dự án" placeholder="Tên, mô tả hoặc mã dự án"
+            value={query} onChange={event => setQuery(event.target.value)}
+            style={{ flex: '1 1 240px', minWidth: 0, padding: 12, borderRadius: 10, color: '#f8fafc', background: '#1e293b', border: '1px solid #475569' }} />
+          <select aria-label="Sắp xếp dự án" value={order} onChange={event => setOrder(event.target.value)}
+            style={{ background: '#1e293b', color: 'white', border: '1px solid #475569', padding: 12, borderRadius: 10 }}>
+            <option value="default">Thứ tự mặc định</option>
+            <option value="name">Tên A–Z</option>
+            <option value="newest">Mới nhất</option>
+            <option value="oldest">Cũ nhất</option>
+          </select>
+        </div>
+        <p role="status" style={{ color: '#cbd5e1', margin: '14px 0 24px' }}>
+          {loading ? 'Đang tải…' : matches.length
+            ? `Hiển thị ${matches.length} / ${projects.length} dự án đã tải`
+            : query ? 'Không tìm thấy trong các dự án đã tải.' : !error && 'Chưa có dự án.'}
+        </p>
         {error && (
           <p role="alert" style={{ color: '#fda4af' }}>
             {error}{' '}
-            <button type="button" onClick={fetchProjects}>Thử lại</button>
+            <button type="button" onClick={() => page && hasMore ? loadMore() : fetchProjects()}>Thử lại</button>
           </p>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '32px' }}>
-          {projects.map((project) => (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 360px), 1fr))', gap: '32px' }}>
+          {matches.map((project) => (
             <div 
               key={project.id} 
               className="card-hover"
-              style={{ background: 'rgba(30, 41, 59, 0.45)', borderRadius: '32px', padding: '36px', border: '1px solid rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(16px)', position: 'relative', transition: '0.3s ease' }}
+              style={{ background: 'rgba(30, 41, 59, 0.45)', borderRadius: '32px', padding: 'clamp(16px, 4vw, 36px)', overflowWrap: 'anywhere', border: '1px solid rgba(255, 255, 255, 0.08)', backdropFilter: 'blur(16px)', position: 'relative', transition: '0.3s ease' }}
             >
                {/* Nhóm nút icon góc trên */}
                <div style={{ position: 'absolute', top: '24px', right: '24px', display: 'flex', gap: '8px' }}>
@@ -111,6 +134,12 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
             </div>
           ))}
         </div>
+        {hasMore && !error && (
+          <button type="button" disabled={loading} onClick={loadMore}
+            style={{ display: 'block', margin: '24px auto', padding: '12px 20px', borderRadius: 10, background: '#2563eb', color: 'white', border: 0 }}>
+            Tải thêm dự án
+          </button>
+        )}
       </div>
 
       {/* Modal Khởi tạo */}

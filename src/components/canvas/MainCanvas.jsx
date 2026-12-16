@@ -4,6 +4,7 @@ import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { capture } from './capture.js';
+import Exports from './Exports.jsx';
 import Bookmarks from './Bookmarks.jsx';
 import useAuthStore from '../../store/useAuthStore.js';
 import useProjectStore from '../../store/useProjectStore.js';
@@ -157,6 +158,7 @@ const MainCanvas = () => {
           <button onClick={snapshot}>Tải ảnh PNG</button>
           {captureError && <p role="alert">Không chụp được ảnh.</p>}
         </details>
+        <Exports elements={elements} projectId={projectId} />
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
           <output>{mode === 'angle'
             ? result != null ? result.toFixed(2) + '°' : points.length === 3 ? 'Điểm trùng, hãy đo lại' : 'Chọn ba điểm, đỉnh ở giữa'

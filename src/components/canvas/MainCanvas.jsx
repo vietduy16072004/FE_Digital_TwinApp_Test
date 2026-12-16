@@ -23,7 +23,7 @@ const MainCanvas = () => {
   const { mode, points, start } = useMeasure();
   const scene = useConstructionStore(state => state.sceneId);
   useEffect(() => { start(''); }, [scene, start]);
-  const result = measurement(points);
+  const result = measurement(points, mode);
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -98,8 +98,13 @@ const MainCanvas = () => {
         <button aria-pressed={mode === 'distance'} onClick={() => start(mode === 'distance' ? '' : 'distance')}>
           {mode === 'distance' ? 'Dừng đo' : 'Đo khoảng cách'}
         </button>
+        <button aria-pressed={mode === 'angle'} onClick={() => start(mode === 'angle' ? '' : 'angle')}>
+          {mode === 'angle' ? 'Dừng đo góc' : 'Đo góc'}
+        </button>
         {mode && <div style={{ background: '#172554', color: 'white', padding: 5 }}>
-          <output>{result == null ? 'Chọn hai điểm trên vật thể' : result.toFixed(3) + ' đơn vị mô hình'}</output>
+          <output>{mode === 'angle'
+            ? result != null ? result.toFixed(2) + '°' : points.length === 3 ? 'Điểm trùng, hãy đo lại' : 'Chọn ba điểm, đỉnh ở giữa'
+            : result == null ? 'Chọn hai điểm trên vật thể' : result.toFixed(3) + ' đơn vị mô hình'}</output>
           <button onClick={() => start(mode)}>Đo lại</button>
         </div>}
       </div>

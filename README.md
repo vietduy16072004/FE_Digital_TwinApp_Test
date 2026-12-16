@@ -88,6 +88,8 @@ Place on floor moves the lowest vertex of a selected component to Y = 0 after ro
 
 Enable distance measurement, then select two surface points on components. The yellow line and readout use model units. Pick again to start over or stop measuring to resume editing.
 
+To measure an angle, select three points with the vertex second. The readout uses degrees. If a side has zero length, restart and choose distinct points.
+
 ## Development
 
 | Command | Purpose |

@@ -112,6 +112,8 @@ The viewport surface menu switches between solid, wireframe and colors by compon
 
 Use the up and down controls to reorder saved viewpoints. Start a presentation and navigate with Left and Right or the on-screen arrows. Escape returns the camera to its starting position and target.
 
+When a transform is pending or failed, leaving for the dashboard, profile or sign-out requires confirmation. Reload and close use the native browser warning when supported. Successful saves clear the warning. Confirming departure can discard unsaved edits.
+
 ## Development
 
 | Command | Purpose |

@@ -1,3 +1,4 @@
+import { preventLoss, unsaved } from './store/unsaved.js';
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import ConstructionPanel from './components/ui/ConstructionPanel.jsx';
 import AuthPage from './components/auth/AuthPage.jsx';
@@ -44,7 +45,21 @@ function Workspace({ userId }) {
     }
   }, [currentView, project, selectProject, fetchElements]);
 
+  useEffect(() => {
+    if (currentView !== 'editor') return;
+    const guard = event => preventLoss(event, useConstructionStore.getState().elements);
+    window.addEventListener('beforeunload', guard);
+    return () => window.removeEventListener('beforeunload', guard);
+  }, [currentView]);
+
+  const mayLeave = () => currentView !== 'editor' ||
+    !unsaved(useConstructionStore.getState().elements).length ||
+    window.confirm('Một số thay đổi chưa được lưu. Bạn có muốn rời trình chỉnh sửa?');
+  const leave = view => {
+    if (mayLeave()) setCurrentView(view);
+  };
   const handleLogout = () => {
+    if (!mayLeave()) return;
     rememberWorkspace(null);
     resetProjects();
     logout();
@@ -85,7 +100,7 @@ function Workspace({ userId }) {
         flexShrink: 0
       }}>
         {/* Bên trái: Logo thương hiệu */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }} onClick={() => setCurrentView('projects')}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer' }} onClick={() => leave('projects')}>
           <div style={{ 
             width: '36px', height: '36px', background: '#3b82f6', borderRadius: '10px',
             display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white'
@@ -125,7 +140,7 @@ function Workspace({ userId }) {
           border: '1px solid rgba(255,255,255,0.1)' 
         }}>
           <button 
-            onClick={() => setCurrentView('projects')} 
+            onClick={() => leave('projects')}
             title="Dự án" 
             style={{ 
               width: '36px', height: '36px', 
@@ -138,7 +153,7 @@ function Workspace({ userId }) {
           </button>
           
           <button 
-            onClick={() => setCurrentView('profile')} 
+            onClick={() => leave('profile')}
             title="Hồ sơ cá nhân" 
             style={{ 
               width: '36px', height: '36px', 
@@ -190,7 +205,7 @@ function Workspace({ userId }) {
           <div style={{ width: '100%', height: '100%', overflowY: 'auto' }}>
             <ProjectMemberPage 
               project={project}
-              onBack={() => setCurrentView('projects')} 
+              onBack={() => leave('projects')}
               onEnterEditor={handleGoToEditor}
             />
           </div>
@@ -199,7 +214,7 @@ function Workspace({ userId }) {
         {/* TRANG 3: HỒ SƠ CÁ NHÂN (Auth Service Profile) */}
         {currentView === 'profile' && (
           <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <ProfilePage onBack={() => setCurrentView('projects')} />
+            <ProfilePage onBack={() => leave('projects')} />
           </div>
         )}
         

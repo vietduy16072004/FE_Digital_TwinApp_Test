@@ -11,7 +11,7 @@ import ElementDetailPage from '../elements Detail/ElementDetailPage';
  */
 const ConstructionPanel = () => {
   const { currentProject } = useProjectStore();
-  const { elements, selectedElementId, transformMode, setTransformMode, addElement } = useConstructionStore();
+  const { loading, sceneError, fetchElements, elements, selectedElementId, transformMode, setTransformMode, addElement } = useConstructionStore();
 
   const selectedElement = elements.find(el => el.id === selectedElementId);
 
@@ -20,10 +20,16 @@ const ConstructionPanel = () => {
       {/* 1. KHU VỰC THƯ VIỆN VẬT THỂ (Element Service) */}
       <div style={{ padding: '24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
         <h3 style={{ color: '#64748b', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '20px' }}>Thư viện vật thể</h3>
+        {sceneError && (
+          <div role="alert">
+            {sceneError} <button onClick={() => fetchElements(currentProject.id)}>Thử lại</button>
+          </div>
+        )}
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           {['BOX', 'CYLINDER', 'CONE'].map(type => (
             <button 
-              key={type} 
+              key={type}
+              disabled={loading || !!sceneError || !currentProject?.id}
               onClick={() => addElement(currentProject?.id, type)}
               style={{ background: '#1e293b', border: '1px solid #334155', color: '#fff', padding: '12px', borderRadius: '12px', cursor: 'pointer', fontSize: '11px', fontWeight: 'bold' }}
             >
@@ -55,7 +61,7 @@ const ConstructionPanel = () => {
 
             {/* QUẢN LÝ ELEMENT DETAIL (Microservice Element Detail) */}
             <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '20px' }}>
-               <ElementDetailPage elementId={selectedElement.id} />
+               <ElementDetailPage key={selectedElement.id} elementId={selectedElement.id} />
             </div>
           </div>
         ) : (

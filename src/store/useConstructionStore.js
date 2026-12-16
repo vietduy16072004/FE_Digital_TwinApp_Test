@@ -1,11 +1,14 @@
 import { create } from 'zustand';
-import apiClient from '../api/clients';
+import apiClient from '../api/clients.js';
 
 /**
  * useConstructionStore - Quản lý Element & Element Detail
  * Đồng bộ trực tiếp với Element Service và Element Detail Service
  */
 const useConstructionStore = create((set, get) => ({
+  sceneId: 0,
+  detailRequest: 0,
+  sceneError: null,
   elements: [],
   selectedElementId: null,
   currentDetails: [], 
@@ -15,17 +18,26 @@ const useConstructionStore = create((set, get) => ({
   // --- ELEMENT SERVICE ---
   fetchElements: async (projectId) => {
     if (!projectId) return;
-    set({ loading: true });
+    const sceneId = get().sceneId + 1;
+    set({
+      sceneId, loading: true, sceneError: null, elements: [],
+      selectedElementId: null, currentDetails: [], detailRequest: get().detailRequest + 1,
+    });
     try {
       const response = await apiClient.get(`/projects/${projectId}/elements`);
-      set({ elements: response.data.data || [], loading: false });
-    } catch (err) {
-      console.error("Lỗi fetch elements:", err);
-      set({ loading: false });
+      if (get().sceneId !== sceneId) return;
+      const elements = response.data?.data ?? response.data;
+      if (!Array.isArray(elements)) throw new Error('Invalid elements');
+      set({ elements, loading: false });
+    } catch {
+      if (get().sceneId !== sceneId) return;
+      set({ loading: false, sceneError: 'Không thể tải vật thể của dự án.' });
     }
   },
 
   addElement: async (projectId, type) => {
+    const { sceneId, loading, sceneError } = get();
+    if (loading || sceneError || !projectId) return;
     try {
       const response = await apiClient.post(`/projects/${projectId}/elements`, {
         name: `New ${type}`,
@@ -33,6 +45,7 @@ const useConstructionStore = create((set, get) => ({
         posX: 0, posY: 0.5, posZ: 0,
         rotX: 0, rotY: 0, rotZ: 0
       });
+      if (get().sceneId !== sceneId) return;
       const newEl = response.data.data;
       set(state => ({ elements: [...state.elements, newEl] }));
       return newEl;
@@ -67,9 +80,14 @@ const useConstructionStore = create((set, get) => ({
 
   // --- ELEMENT DETAIL SERVICE ---
   fetchElementDetails: async (elementId) => {
+    if (get().selectedElementId !== elementId) return;
+    const detailRequest = get().detailRequest + 1;
+    set({ detailRequest });
     try {
       const response = await apiClient.get(`/elements/${elementId}/details`);
-      set({ currentDetails: response.data.data || [] });
+      if (get().detailRequest !== detailRequest || get().selectedElementId !== elementId) return;
+      const details = response.data?.data ?? response.data;
+      set({ currentDetails: Array.isArray(details) ? details : [] });
     } catch (err) {
       console.error("Lỗi fetch details:", err);
     }
@@ -77,6 +95,7 @@ const useConstructionStore = create((set, get) => ({
 
   // Tương ứng @Post('elements/:elementId/details')
   createElementDetail: async (elementId, data) => {
+    const sceneId = get().sceneId;
     try {
       await apiClient.post(`/elements/${elementId}/details`, {
         faceName: data.faceName,
@@ -85,17 +104,19 @@ const useConstructionStore = create((set, get) => ({
         scale: data.scale || 1,
         args: {}
       });
-      get().fetchElementDetails(elementId);
+      if (get().sceneId === sceneId) await get().fetchElementDetails(elementId);
+      return true;
     } catch (err) {
       console.error("Lỗi thêm chi tiết mặt:", err);
+      return false;
     }
   },
 
   setTransformMode: (mode) => set({ transformMode: mode }),
   selectElement: (id) => {
-    set({ selectedElementId: id });
+    set({ selectedElementId: id, currentDetails: [] });
     if (id) get().fetchElementDetails(id);
-    else set({ currentDetails: [] });
+
   },
 }));
 

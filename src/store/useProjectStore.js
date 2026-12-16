@@ -5,7 +5,7 @@ import apiClient from '../api/clients';
  * useProjectStore - Quản lý logic Dự án
  * Tối ưu hóa trạng thái loading để hiển thị hiệu ứng trên UI
  */
-const useProjectStore = create((set, get) => ({
+const useProjectStore = create((set) => ({
   projects: [],
   currentProject: null,
   loading: false,
@@ -19,7 +19,7 @@ const useProjectStore = create((set, get) => ({
       });
       const projectList = response.data.data || [];
       set({ projects: projectList, loading: false });
-    } catch (err) {
+    } catch {
       set({ error: 'Không thể tải danh sách dự án', loading: false });
     }
   },
@@ -44,22 +44,6 @@ const useProjectStore = create((set, get) => ({
     } catch (err) {
       set({ loading: false });
       return { success: false, error: err.response?.data?.message };
-    }
-  },
-
-  deleteProject: async (projectId) => {
-    set({ loading: true });
-    try {
-      // Giả lập delay xóa
-      await new Promise(resolve => setTimeout(resolve, 600));
-      set((state) => ({
-        projects: state.projects.filter(p => p.id !== projectId),
-        loading: false
-      }));
-      return { success: true };
-    } catch (err) {
-      set({ loading: false });
-      return { success: false };
     }
   },
 

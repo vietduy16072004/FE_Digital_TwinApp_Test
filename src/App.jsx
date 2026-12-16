@@ -27,7 +27,7 @@ function App() {
 
 function Workspace({ userId }) {
   const { logout } = useAuthStore();
-  const { selectProject } = useProjectStore();
+  const { selectProject, resetProjects } = useProjectStore();
   const { fetchElements } = useConstructionStore();
   const [initial] = useState(() => restoreWorkspace(userId));
   const [currentView, setCurrentView] = useState(initial.view);
@@ -46,7 +46,7 @@ function Workspace({ userId }) {
 
   const handleLogout = () => {
     rememberWorkspace(null);
-    selectProject(null);
+    resetProjects();
     logout();
   };
 

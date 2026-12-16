@@ -1,10 +1,15 @@
-import React from 'react';
+import React, { useRef } from 'react';
+import { TransformControls } from '@react-three/drei';
+import { meshTransform } from './meshTransform.js';
 import useConstructionStore from '../../store/useConstructionStore.js';
 
 /**
  * GenericElement - Mesh hiển thị vật thể 3D
  */
 const GenericElement = ({ element, isSelected }) => {
+  const mesh = useRef();
+  const mode = useConstructionStore(state => state.transformMode);
+  const updateTransform = useConstructionStore(state => state.updateTransform);
   const selectElement = useConstructionStore(state => state.selectElement);
 
   const getGeometry = () => {
@@ -16,23 +21,35 @@ const GenericElement = ({ element, isSelected }) => {
   };
 
   return (
-    <mesh 
-      position={[element.transform.position.x, element.transform.position.y, element.transform.position.z]}
-      rotation={[element.transform.rotation.x, element.transform.rotation.y, element.transform.rotation.z]}
-      onClick={(e) => {
-        e.stopPropagation();
-        selectElement(element.id);
-      }}
-      castShadow
-      receiveShadow
-    >
-      {getGeometry()}
-      <meshStandardMaterial 
-        color={isSelected ? "#3b82f6" : "#94a3b8"} 
-        metalness={0.7}
-        roughness={0.2}
-      />
-    </mesh>
+    <>
+      <mesh
+        ref={mesh}
+        {...meshTransform(element)}
+        onClick={(e) => {
+          e.stopPropagation();
+          selectElement(element.id);
+        }}
+        castShadow
+        receiveShadow
+      >
+        {getGeometry()}
+        <meshStandardMaterial
+          color={isSelected ? "#3b82f6" : "#94a3b8"}
+          metalness={0.7}
+          roughness={0.2}
+        />
+      </mesh>
+      {isSelected && (
+        <TransformControls
+          object={mesh}
+          mode={mode}
+          onMouseUp={() => {
+            const { position, rotation } = mesh.current;
+            updateTransform(element.id, position.toArray(), [rotation.x, rotation.y, rotation.z]);
+          }}
+        />
+      )}
+    </>
   );
 };
 

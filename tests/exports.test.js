@@ -20,9 +20,17 @@ test('snapshot includes only project identity and component fields', () => {
 test('local comparison rejects foreign, duplicate and malformed input', () => {
   const a = snapshot('demo', [{ id: 1 }, { id: 2 }]);
   const b = snapshot('demo', [{ id: 1, posZ: 3, rotX: 1 }, { id: 3 }]);
-  assert.deepEqual(compare(a, b), { added: ['3'], removed: ['2'], moved: ['1'], rotated: ['1'] });
+  assert.deepEqual(compare(a, b), { added: ['3'], removed: ['2'], moved: ['1'], rotated: ['1'], renamed: [], retyped: [] });
   assert.throws(() => compare({ ...a, projectId: 'other' }, b));
   assert.throws(() => compare({ ...a, elements: [a.elements[0], a.elements[0]] }, b));
   a.elements[0].position = [0];
   assert.throws(() => compare(a, b));
+});
+
+test('a component can change both metadata fields without moving', () => {
+  const before = snapshot('demo', [{ id: 7, name: 'North', type: 'BOX' }]);
+  const after = snapshot('demo', [{ id: 7, name: 'South', type: 'CONE' }]);
+  assert.deepEqual(compare(before, after), {
+    added: [], removed: [], moved: [], rotated: [], renamed: ['7'], retyped: ['7'],
+  });
 });

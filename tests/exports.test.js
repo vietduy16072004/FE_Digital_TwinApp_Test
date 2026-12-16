@@ -34,3 +34,21 @@ test('a component can change both metadata fields without moving', () => {
     added: [], removed: [], moved: [], rotated: [], renamed: ['7'], retyped: ['7'],
   });
 });
+
+test('renaming alone does not change type or geometry', () => {
+  const box = { id: 12, name: 'North', type: 'BOX', posX: 4 };
+  const diff = compare(snapshot('demo', [box]), snapshot('demo', [{ ...box, name: 'Cửa Bắc' }]));
+  assert.deepEqual(diff, {
+    added: [], removed: [], moved: [], rotated: [], renamed: ['12'], retyped: [],
+  });
+});
+
+test('type changes follow IDs even when identically named components reorder', () => {
+  const box = { id: 12, name: 'Panel', type: 'BOX' };
+  const other = { ...box, id: 13 };
+  const before = snapshot('demo', [box, other]);
+  const after = snapshot('demo', [other, { ...box, type: 'CONE' }]);
+  assert.deepEqual(compare(before, after), {
+    added: [], removed: [], moved: [], rotated: [], renamed: [], retyped: ['12'],
+  });
+});

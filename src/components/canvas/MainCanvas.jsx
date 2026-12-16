@@ -1,6 +1,7 @@
 import { frameObjects, orient } from './view.js';
 import { viewportCommand } from './shortcuts.js';
-import React, { Suspense, useRef, useEffect, useCallback } from 'react';
+import { readGrid, saveGrid } from './grid.js';
+import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
 import useConstructionStore from '../../store/useConstructionStore.js';
@@ -12,6 +13,12 @@ import GenericElement from '../elements/GenericElement.jsx';
 const MainCanvas = () => {
   const { elements, selectedElementId, selectElement } = useConstructionStore();
   const hidden = new Set(useConstructionStore(state => state.hidden));
+  const [grid, setGrid] = useState(readGrid);
+  const changeGrid = patch => {
+    const next = { ...grid, ...patch };
+    saveGrid(next);
+    setGrid(next);
+  };
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -43,7 +50,7 @@ const MainCanvas = () => {
           <OrbitControls ref={orbit} makeDefault />
 
           {/* Grid và Mặt phẳng cơ sở */}
-          <Grid infiniteGrid fadeDistance={50} cellColor="#1e293b" sectionColor="#334155" sectionSize={5} cellSize={1} />
+          {grid.visible && <Grid infiniteGrid fadeDistance={50} cellColor="#1e293b" sectionColor="#334155" sectionSize={grid.section * grid.cell} cellSize={grid.cell} />}
           <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
             <planeGeometry args={[100, 100]} />
             <meshStandardMaterial color="#0f172a" transparent opacity={0.4} />
@@ -68,6 +75,16 @@ const MainCanvas = () => {
           <option value="top">Từ trên</option>
           <option value="iso">Phối cảnh</option>
         </select>
+        <details style={{ color: 'white', background: '#1e293b', padding: 5 }}>
+          <summary>Lưới</summary>
+          <label><input type="checkbox" checked={grid.visible} onChange={e => changeGrid({ visible: e.target.checked })} /> Hiện lưới</label>
+          <label> Cỡ ô <select value={grid.cell} onChange={e => changeGrid({ cell: Number(e.target.value) })}>
+            {[0.1, 0.5, 1, 2].map(n => <option key={n}>{n}</option>)}
+          </select></label>
+          <label> Ô mỗi vạch lớn <select value={grid.section} onChange={e => changeGrid({ section: Number(e.target.value) })}>
+            {[5, 10, 20].map(n => <option key={n}>{n}</option>)}
+          </select></label>
+        </details>
       </div>
     </div>
   );

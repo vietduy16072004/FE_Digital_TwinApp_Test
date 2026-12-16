@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from 'react';
-import MainCanvas from './components/canvas/MainCanvas.jsx';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import ConstructionPanel from './components/ui/ConstructionPanel.jsx';
 import AuthPage from './components/auth/AuthPage.jsx';
 import ProfilePage from './components/auth/ProfilePage.jsx';
@@ -12,6 +11,8 @@ import useConstructionStore from './store/useConstructionStore.js';
 import { LogOut, User as UserIcon, Briefcase, LayoutGrid, Box } from 'lucide-react';
 import { rememberWorkspace, restoreWorkspace } from './store/workspace.js';
 import './App.css';
+
+const MainCanvas = lazy(() => import('./components/canvas/MainCanvas.jsx'));
 
 /**
  * App Component - Hệ thống điều phối luồng Digital Twin hoàn chỉnh.
@@ -212,7 +213,13 @@ function Workspace({ userId }) {
           }}>
             {/* SỬA LỖI: Canvas chiếm full không gian còn lại */}
             <div style={{ flex: 1, position: 'relative', height: '100%' }}>
-              <MainCanvas />
+              <Suspense fallback={
+                <div role="status" style={{ color: '#cbd5e1', padding: 24 }}>
+                  Đang tải không gian 3D…
+                </div>
+              }>
+                <MainCanvas />
+              </Suspense>
             </div>
             
             {/* Sidebar thuộc tính bên phải (320px) */}

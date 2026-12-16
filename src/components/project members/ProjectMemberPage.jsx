@@ -10,7 +10,7 @@ import useProjectMemberStore from '../../store/useProjectMemberStore';
  * Đã tối ưu hóa cực độ để chống crash màn hình đen bằng cách kiểm tra dữ liệu đầu vào.
  */
 const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
-  const { members, fetchMembers, addMember, updateMemberRole, removeMember, loading, error } = useProjectMemberStore();
+  const { projectId: loadedProjectId, members, fetchMembers, addMember, updateMemberRole, removeMember, loading, error } = useProjectMemberStore();
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newMember, setNewMember] = useState({ userId: '', role: 'VIEWER' });
@@ -23,7 +23,7 @@ const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
         console.error("Lỗi khi tải thành viên:", err);
       });
     }
-  }, [project?.id]);
+  }, [project?.id, fetchMembers]);
 
   const showToast = (msg, type = 'success') => {
     setToast({ show: true, msg, type });
@@ -48,7 +48,7 @@ const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
    * PHẦN QUAN TRỌNG: Lọc dữ liệu an toàn.
    * Đảm bảo members luôn là mảng và từng phần tử có userId hợp lệ trước khi xử lý chuỗi.
    */
-  const safeMembers = Array.isArray(members) ? members : [];
+  const safeMembers = loadedProjectId === project?.id && Array.isArray(members) ? members : [];
   
   const filteredMembers = safeMembers.filter(m => {
     if (!m || typeof m.userId !== 'string') return false;
@@ -112,7 +112,7 @@ const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
       </header>
 
       {/* Vùng hiển thị lỗi từ Store nếu có */}
-      {error && (
+      {loadedProjectId === project.id && error && (
         <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', color: '#f87171', padding: '16px', borderRadius: '12px', marginBottom: '24px', display: 'flex', gap: '12px' }}>
           <AlertCircle size={20} /> {error}
         </div>

@@ -1,3 +1,4 @@
+import { filterMembers } from '../../store/memberFilter.js';
 import React, { useState, useEffect } from 'react';
 import { 
   Users, UserPlus, UserMinus, Shield, ShieldCheck, 
@@ -11,6 +12,7 @@ import useProjectMemberStore from '../../store/useProjectMemberStore';
  */
 const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
   const { projectId: loadedProjectId, members, fetchMembers, addMember, updateMemberRole, removeMember, loading, error } = useProjectMemberStore();
+  const [role, setRole] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [newMember, setNewMember] = useState({ userId: '', role: 'VIEWER' });
@@ -50,10 +52,8 @@ const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
    */
   const safeMembers = loadedProjectId === project?.id && Array.isArray(members) ? members : [];
   
-  const filteredMembers = safeMembers.filter(m => {
-    if (!m || typeof m.userId !== 'string') return false;
-    return m.userId.toLowerCase().includes((searchTerm || '').toLowerCase());
-  });
+  const filteredMembers = filterMembers(safeMembers, searchTerm, role);
+  const roles = [...new Set(['ADMIN', 'EDITOR', 'VIEWER', ...safeMembers.map(m => m?.projectRole).filter(Boolean)])];
 
   // Nếu không có thông tin project (do truyền từ App.jsx bị lỗi), hiển thị lỗi nhẹ nhàng thay vì đen màn hình
   if (!project) {
@@ -131,6 +131,14 @@ const ProjectMemberPage = ({ project, onBack, onEnterEditor }) => {
             </div>
         </div>
 
+        <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 24px', flexWrap: 'wrap' }}>
+          <select aria-label="Lọc theo vai trò" value={role} onChange={event => setRole(event.target.value)}
+            style={{ padding: 10, borderRadius: 8, background: '#1e293b', color: 'white' }}>
+            <option value="">Tất cả vai trò</option>
+            {roles.map(item => <option key={item} value={item}>{item} ({filterMembers(safeMembers, searchTerm, item).length})</option>)}
+          </select>
+          <span role="status">{filteredMembers.length} / {safeMembers.length} thành viên</span>
+        </div>
         <div style={{ minHeight: '400px' }}>
           {loading && safeMembers.length === 0 ? (
             <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '400px' }}>

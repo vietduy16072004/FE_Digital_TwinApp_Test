@@ -1,4 +1,4 @@
-import { Box3, BoxGeometry, ConeGeometry, CylinderGeometry, Mesh } from 'three';
+import { Vector3, Box3, BoxGeometry, ConeGeometry, CylinderGeometry, Mesh } from 'three';
 import { meshTransform } from './meshTransform.js';
 
 const shapes = {
@@ -19,4 +19,8 @@ export function grounded(element) {
   const result = meshTransform(element);
   result.position[1] -= worldBounds(element).min.y;
   return result;
+}
+
+export function dimensions(item) {
+  return worldBounds(item).getSize(new Vector3()).toArray();
 }

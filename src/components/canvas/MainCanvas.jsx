@@ -3,6 +3,7 @@ import { viewportCommand } from './shortcuts.js';
 import { readGrid, saveGrid } from './grid.js';
 import React, { useState, Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { worldBounds } from '../elements/bounds.js';
 import { measurement, useMeasure } from '../../store/measurement.js';
 import { Line, OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
 import useConstructionStore from '../../store/useConstructionStore.js';
@@ -24,6 +25,7 @@ const MainCanvas = () => {
   const scene = useConstructionStore(state => state.sceneId);
   useEffect(() => { start(''); }, [scene, start]);
   const result = measurement(points, mode);
+  const selected = elements.find(item => item.id === selectedElementId);
   const orbit = useRef(null);
   const group = useRef(null);
   const focus = useCallback(id => {
@@ -72,6 +74,7 @@ const MainCanvas = () => {
             <meshBasicMaterial color="#facc15" depthTest={false} />
           </mesh>)}
           {points.length > 1 && <Line points={points} color="#facc15" lineWidth={3} depthTest={false} />}
+          {selected && !mode && <box3Helper args={[worldBounds(selected), 0x7dd3fc]} />}
           <ContactShadows opacity={0.6} scale={40} blur={2} far={10} />
         </Suspense>
       </Canvas>

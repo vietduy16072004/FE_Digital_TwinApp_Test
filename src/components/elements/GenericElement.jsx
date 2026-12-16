@@ -1,3 +1,4 @@
+import { appearance } from './surface.js';
 import { useMeasure } from '../../store/measurement.js';
 import React, { useRef } from 'react';
 import { TransformControls } from '@react-three/drei';
@@ -7,7 +8,7 @@ import useConstructionStore from '../../store/useConstructionStore.js';
 /**
  * GenericElement - Mesh hiển thị vật thể 3D
  */
-const GenericElement = ({ element, isSelected, plane }) => {
+const GenericElement = ({ element, isSelected, surface, plane }) => {
   const measuring = useMeasure(state => state.mode);
   const mesh = useRef();
   const translationSnap = useConstructionStore(state => state.translationSnap);
@@ -44,7 +45,7 @@ const GenericElement = ({ element, isSelected, plane }) => {
         {getGeometry()}
         <meshStandardMaterial
           clippingPlanes={plane ? [plane] : null}
-          color={multi || isSelected ? "#3b82f6" : "#94a3b8"}
+          {...appearance(surface, element.type, multi || isSelected)}
           metalness={0.7}
           roughness={0.2}
         />

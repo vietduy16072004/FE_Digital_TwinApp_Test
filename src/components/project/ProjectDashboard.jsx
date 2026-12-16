@@ -11,29 +11,31 @@ import useProjectStore from '../../store/useProjectStore.js';
  * Tách biệt rõ ràng nút "Mở dự án" và nút "Quản lý thành viên".
  */
 const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
-  const { projects, fetchProjects, createProject, deleteProject, loading } = useProjectStore();
+  const { projects, fetchProjects, createProject, loading, error } = useProjectStore();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(null);
+  const [createError, setCreateError] = useState('');
   const [newProjectData, setNewProjectData] = useState({ name: '', description: '' });
 
   useEffect(() => {
     fetchProjects();
-  }, []);
+  }, [fetchProjects]);
 
   const handleCreate = async (e) => {
     e.preventDefault();
-    const res = await createProject(newProjectData.name, newProjectData.description);
-    if (res.success) {
-      setIsCreateModalOpen(false);
-      setNewProjectData({ name: '', description: '' });
+    if (loading) return;
+    const name = newProjectData.name.trim();
+    if (!name) {
+      setCreateError('Vui lòng nhập tên dự án.');
+      return;
     }
-  };
-
-  const handleDelete = async () => {
-    if (isDeleteConfirmOpen) {
-      await deleteProject(isDeleteConfirmOpen);
-      setIsDeleteConfirmOpen(null);
+    setCreateError('');
+    const res = await createProject(name, newProjectData.description);
+    if (!res.success) {
+      setCreateError('Không thể tạo dự án. Vui lòng thử lại.');
+      return;
     }
+    setIsCreateModalOpen(false);
+    setNewProjectData({ name: '', description: '' });
   };
 
   return (
@@ -51,10 +53,16 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
             <h1 style={{ fontSize: '36px', fontWeight: '900', margin: 0, letterSpacing: '-1px' }}>Dự án mô phỏng</h1>
             <p style={{ color: '#64748b', marginTop: '6px' }}>Kiến tạo các bản sao số Digital Twin hiện đại</p>
           </div>
-          <button onClick={() => setIsCreateModalOpen(true)} style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '14px 28px', borderRadius: '16px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <button disabled={loading} onClick={() => { setCreateError(''); setIsCreateModalOpen(true); }} style={{ background: '#3b82f6', color: '#fff', border: 'none', padding: '14px 28px', borderRadius: '16px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px' }}>
             <Plus size={20} strokeWidth={3} /> TẠO DỰ ÁN MỚI
           </button>
         </header>
+        {error && (
+          <p role="alert" style={{ color: '#fda4af' }}>
+            {error}{' '}
+            <button type="button" onClick={fetchProjects}>Thử lại</button>
+          </p>
+        )}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '32px' }}>
           {projects.map((project) => (
@@ -74,9 +82,9 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
                   <Users size={18} />
                 </button>
                 <button 
-                  onClick={() => setIsDeleteConfirmOpen(project.id)}
-                  style={{ background: 'rgba(239, 68, 68, 0.1)', border: 'none', padding: '10px', borderRadius: '12px', color: '#f87171', cursor: 'pointer' }}
-                  title="Xóa dự án"
+                  disabled
+                  style={{ background: 'rgba(239, 68, 68, 0.1)', border: 'none', padding: '10px', borderRadius: '12px', color: '#94a3b8', cursor: 'not-allowed' }}
+                  title="Chưa hỗ trợ xóa dự án" aria-label="Chưa hỗ trợ xóa dự án"
                 >
                   <Trash2 size={18} />
                 </button>
@@ -111,16 +119,17 @@ const ProjectDashboard = ({ onEnterProject, onManageMembers }) => {
           <div style={{ background: '#1e293b', padding: '40px', borderRadius: '32px', width: '440px', border: '1px solid rgba(255,255,255,0.1)', animation: 'slideUp 0.4s ease' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
                <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '900' }}>Khởi tạo dự án</h2>
-               <button onClick={() => setIsCreateModalOpen(false)} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}><X size={24}/></button>
+               <button aria-label="Đóng" disabled={loading} onClick={() => setIsCreateModalOpen(false)} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer' }}><X size={24}/></button>
             </div>
             <form onSubmit={handleCreate}>
+              {createError && <p role="alert" style={{ color: '#fda4af' }}>{createError}</p>}
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '800', textTransform: 'uppercase' }}>Tên dự án</label>
-                <input style={{ width: '100%', padding: '14px', background: '#0f172a', border: '1px solid #334155', borderRadius: '14px', color: '#fff', marginTop: '8px', boxSizing: 'border-box' }} required value={newProjectData.name} onChange={e => setNewProjectData({...newProjectData, name: e.target.value})} />
+                <label htmlFor="project-name" style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '800', textTransform: 'uppercase' }}>Tên dự án</label>
+                <input id="project-name" disabled={loading} style={{ width: '100%', padding: '14px', background: '#0f172a', border: '1px solid #334155', borderRadius: '14px', color: '#fff', marginTop: '8px', boxSizing: 'border-box' }} required value={newProjectData.name} onChange={e => setNewProjectData({...newProjectData, name: e.target.value})} />
               </div>
               <div style={{ marginBottom: '32px' }}>
-                <label style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '800', textTransform: 'uppercase' }}>Mô tả ngắn</label>
-                <textarea style={{ width: '100%', padding: '14px', background: '#0f172a', border: '1px solid #334155', borderRadius: '14px', color: '#fff', marginTop: '8px', boxSizing: 'border-box', height: '100px', resize: 'none' }} value={newProjectData.description} onChange={e => setNewProjectData({...newProjectData, description: e.target.value})} />
+                <label htmlFor="project-description" style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '800', textTransform: 'uppercase' }}>Mô tả ngắn</label>
+                <textarea id="project-description" disabled={loading} style={{ width: '100%', padding: '14px', background: '#0f172a', border: '1px solid #334155', borderRadius: '14px', color: '#fff', marginTop: '8px', boxSizing: 'border-box', height: '100px', resize: 'none' }} value={newProjectData.description} onChange={e => setNewProjectData({...newProjectData, description: e.target.value})} />
               </div>
               <button type="submit" disabled={loading} style={{ width: '100%', padding: '16px', background: '#3b82f6', border: 'none', color: '#fff', borderRadius: '16px', fontWeight: '800', cursor: 'pointer' }}>
                 {loading ? 'ĐANG XỬ LÝ...' : 'BẮT ĐẦU KIẾN TẠO'}

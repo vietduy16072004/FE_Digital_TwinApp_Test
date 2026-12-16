@@ -1,3 +1,4 @@
+import SceneBrowser from './SceneBrowser.jsx';
 import TransformForm from './TransformForm.jsx';
 import React from 'react';
 import { Layers, Settings, Maximize2, RotateCcw, Box, Zap } from 'lucide-react';
@@ -17,7 +18,7 @@ const ConstructionPanel = () => {
   const selectedElement = elements.find(el => el.id === selectedElementId);
 
   return (
-    <aside style={{ width: '320px', height: '100%', background: '#0f172a', borderLeft: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+    <aside style={{ overflowY: 'auto', width: '320px', height: '100%', background: '#0f172a', borderLeft: '1px solid rgba(255,255,255,0.05)', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
       {/* 1. KHU VỰC THƯ VIỆN VẬT THỂ (Element Service) */}
       <div style={{ padding: '24px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
         <h3 style={{ color: '#64748b', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '20px' }}>Thư viện vật thể</h3>
@@ -40,8 +41,9 @@ const ConstructionPanel = () => {
         </div>
       </div>
 
+      <SceneBrowser />
       {/* 2. KHU VỰC THUỘC TÍNH CHI TIẾT */}
-      <div style={{ flex: 1, padding: '24px', overflowY: 'auto' }}>
+      <div style={{ flex: 1, padding: '24px' }}>
         <h3 style={{ color: '#64748b', fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', marginBottom: '20px' }}>Thuộc tính chi tiết</h3>
         
         {selectedElement ? (

@@ -48,6 +48,8 @@ On the project members page, combine a partial user ID with a role. Role counts 
 
 Pin frequently used projects to show them first within the loaded search results. Pins stay in this browser, separately for each account. If storage is blocked, pins last only while the dashboard is open.
 
+Switch between cards and the compact table without resetting search, pins or loaded pages. In the table, select a project name to open the editor or use the team button to manage members.
+
 ## Browse the scene
 
 Search the component list by name, ID or shape. Select a result to edit it, including components hidden behind other objects. The highlighted row follows selection in the viewport. Filtering the list leaves the scene unchanged.

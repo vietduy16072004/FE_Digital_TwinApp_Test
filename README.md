@@ -118,6 +118,8 @@ The construction panel lists pending and failed transform saves. Retry sends at 
 
 Light graphics reduces the viewport pixel ratio to 0.75 and disables cast and contact shadows. Turn it off to restore the default 1–2 pixel ratio and shadows. This preference is saved locally when browser storage is available.
 
+If the renderer fails or WebGL loses its context, use the recovery button to recreate only the canvas. Check WebGL 2 and hardware acceleration if it fails again. Component edits stay in memory during recovery. Camera controls reset and unsaved changes do not survive a full page reload.
+
 ## Development
 
 | Command | Purpose |

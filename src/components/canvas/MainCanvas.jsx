@@ -1,5 +1,6 @@
 import { frameObjects, orient } from './view.js';
-import React, { Suspense, useRef } from 'react';
+import { viewportCommand } from './shortcuts.js';
+import React, { Suspense, useRef, useEffect, useCallback } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, Grid, ContactShadows, Environment } from '@react-three/drei';
 import useConstructionStore from '../../store/useConstructionStore.js';
@@ -12,12 +13,24 @@ const MainCanvas = () => {
   const { elements, selectedElementId, selectElement } = useConstructionStore();
   const orbit = useRef(null);
   const group = useRef(null);
-  const focus = id => {
+  const focus = useCallback(id => {
     if (!orbit.current || !group.current) return;
     const meshes = group.current.children.filter(child =>
       child.isMesh && child.visible && (id == null || child.userData.elementId === id));
     frameObjects(orbit.current, meshes);
-  };
+  }, []);
+  useEffect(() => {
+    const onKey = event => {
+      const command = viewportCommand(event);
+      if (!command || selectedElementId == null || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+      event.preventDefault();
+      if (command === 'clear') selectElement(null);
+      else if (command === 'focus') focus(selectedElementId);
+      else useConstructionStore.getState().setTransformMode(command);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [focus, selectedElementId, selectElement]);
   return (
     <div style={{ width: '100%', height: '100%', position: 'relative', background: '#020617' }}>
       <Canvas shadows camera={{ position: [10, 10, 10], fov: 45 }} onPointerMissed={() => selectElement(null)}>

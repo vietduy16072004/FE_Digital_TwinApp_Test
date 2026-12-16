@@ -52,6 +52,8 @@ Use Focus to center the selected component or Overview to fit the entire scene. 
 
 The view menu switches between front, side, top and diagonal perspectives. Each preset keeps the orbit center and viewing distance.
 
+With a component selected, press **G** to move, **R** to rotate, **F** to focus or **Esc** to deselect. Shortcuts pause in form fields and dialogs.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.

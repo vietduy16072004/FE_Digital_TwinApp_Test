@@ -24,6 +24,7 @@ const GenericElement = ({ element, isSelected }) => {
     <>
       <mesh
         ref={mesh}
+        userData={{ elementId: element.id }}
         {...meshTransform(element)}
         onClick={(e) => {
           e.stopPropagation();

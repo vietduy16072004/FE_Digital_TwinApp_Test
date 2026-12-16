@@ -48,6 +48,8 @@ Search matches **loaded projects only**. Enter words from the name, description 
 
 Search the component list by name, ID or shape. Select a result to edit it, including components hidden behind other objects. The highlighted row follows selection in the viewport. Filtering the list leaves the scene unchanged.
 
+Use Focus to center the selected component or Overview to fit the entire scene. Both actions preserve the viewing direction and account for the viewport aspect ratio.
+
 ## Edit a component
 
 1. Open a project and add a `BOX`, `CYLINDER` or `CONE`.
